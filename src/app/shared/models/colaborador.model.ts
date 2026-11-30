@@ -12,5 +12,9 @@ export interface Colaborador {
   funcao: string;
   admissao: string;
   contato: string;
+  tamanhoCalcado: string;
+  tamanhoLuva: string;
+  tamanhoVestimenta: string;
+  turno: string;
   status: StatusColaborador;
 }

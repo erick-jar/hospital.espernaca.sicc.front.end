@@ -14,6 +14,7 @@ export interface Treinamento {
   cargaHoraria?: number;
   dataRealizacao?: string;
   dataValidade?: string;
+  local?: string;
   status: StatusTreinamento;
   participantes: Participante[];
 }

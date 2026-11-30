@@ -10,10 +10,12 @@
     />
   </div>
 
-  <button type="button" class="btn btn-primary" (click)="abrirNovo()">
-    <i class="bi bi-plus-lg" aria-hidden="true"></i>
-    Novo EPI
-  </button>
+  @if (!somenteLeitura) {
+    <button type="button" class="btn btn-primary" (click)="abrirNovo()">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      Novo EPI
+    </button>
+  }
 </div>
 
 @if (erroLista) {
@@ -38,7 +40,7 @@
             <th>Categoria</th>
             <th>Estoque mínimo</th>
             <th>Status</th>
-            <th class="text-end">Ações</th>
+            @if (!somenteLeitura) { <th class="text-end">Ações</th> }
           </tr>
         </thead>
         <tbody>
@@ -59,15 +61,16 @@
                   {{ epi.status }}
                 </span>
               </td>
-              <td class="text-end">
-                <button type="button" class="btn-icon" title="Editar" aria-label="Editar EPI" (click)="abrirEdicao(epi)">
-                  <i class="bi bi-pencil-fill" aria-hidden="true"></i>
-                </button>
-
-                <button type="button" class="btn-icon btn-icon-danger" title="Excluir" aria-label="Excluir EPI" (click)="confirmarExclusao(epi)">
-                  <i class="bi bi-trash-fill" aria-hidden="true"></i>
-                </button>
-              </td>
+              @if (!somenteLeitura) {
+                <td class="text-end">
+                  <button type="button" class="btn-icon" title="Editar" aria-label="Editar EPI" (click)="abrirEdicao(epi)">
+                    <i class="bi bi-pencil-fill" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" class="btn-icon btn-icon-danger" title="Excluir" aria-label="Excluir EPI" (click)="confirmarExclusao(epi)">
+                    <i class="bi bi-trash-fill" aria-hidden="true"></i>
+                  </button>
+                </td>
+              }
             </tr>
           }
         </tbody>
@@ -76,7 +79,7 @@
   }
 </div>
 
-@if (modalAberto) {
+@if (modalAberto && !somenteLeitura) {
   <div class="modal-backdrop-custom" (click)="fecharModal()"></div>
 
   <div class="modal-custom" role="dialog" aria-modal="true" aria-label="Formulário de EPI">
@@ -136,6 +139,20 @@
         </div>
 
         <div class="form-field">
+          <label class="form-label" for="unidadeMedida">Unidade de medida *</label>
+          <select id="unidadeMedida" class="form-select" [(ngModel)]="formulario.unidadeMedida" name="unidadeMedida" required>
+            <option value="UNIDADE">Unidade</option>
+            <option value="PAR">Par</option>
+            <option value="CAIXA">Caixa</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="periodicidadeTrocaDias">Periodicidade de troca (dias)</label>
+          <input id="periodicidadeTrocaDias" type="number" min="1" class="form-control" [(ngModel)]="formulario.periodicidadeTrocaDias" name="periodicidadeTrocaDias" />
+        </div>
+
+        <div class="form-field">
           <label class="form-label" for="status">Status</label>
           <select id="status" class="form-select" [(ngModel)]="formulario.status" name="status">
             <option value="Ativo">Ativo</option>
@@ -159,7 +176,7 @@
   </div>
 }
 
-@if (epiParaExcluir) {
+@if (epiParaExcluir && !somenteLeitura) {
   <div class="modal-backdrop-custom" (click)="cancelarExclusao()"></div>
 
   <div class="modal-custom modal-custom-sm" role="alertdialog" aria-modal="true">

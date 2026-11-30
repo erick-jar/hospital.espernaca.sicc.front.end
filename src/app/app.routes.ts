@@ -1,16 +1,15 @@
 import { Routes } from '@angular/router';
 import { adminGuard } from './core/guards/admin-guard';
 import { authGuard } from './core/guards/auth-guard';
+import { movimentacoesGuard } from './core/guards/movimentacoes-guard';
 import { MainLayout } from './core/layout/main-layout/main-layout';
 import { Cadastro } from './pages/cadastro/cadastro';
 import { Dashboard } from './dashboard/dashboard';
 import { Configuracoes } from './pages/configuracoes/configuracoes';
-import { Estoque } from './pages/estoque/estoque';
 import { Login } from './pages/login/login';
+import { MovimentacoesPage } from './pages/movimentacoes/movimentacoes';
 import { RecuperarSenha } from './pages/recuperar-senha/recuperar-senha';
-import { GestaoDeEpis } from './pages/gestao-de-epis/gestao-de-epis';
 import { Relatorio } from './pages/relatorio/relatorio';
-import { Treinamentos } from './pages/treinamento/treinamento';
 
 export const routes: Routes = [
   {
@@ -35,12 +34,18 @@ export const routes: Routes = [
         component: Cadastro
       },
       {
-        path: 'estoque',
-        component: Estoque
+        path: 'movimentacoes',
+        component: MovimentacoesPage,
+        canActivate: [movimentacoesGuard],
+        runGuardsAndResolvers: 'paramsOrQueryParamsChange'
       },
-        {
+      {
+        path: 'estoque',
+        redirectTo: '/movimentacoes?tab=entradas'
+      },
+      {
         path: 'gestao-de-epis',
-        component: GestaoDeEpis
+        redirectTo: '/movimentacoes?tab=requisicoes'
       },
       {
         path: 'configuracoes',
@@ -49,7 +54,7 @@ export const routes: Routes = [
       },
       {
         path: 'treinamentos',
-        component: Treinamentos
+        redirectTo: '/cadastro?tab=treinamentos'
       },
       {
         path: 'relatorio',

@@ -10,8 +10,6 @@ import {
   RouterLinkActive
 } from '@angular/router';
 
-import { AuthService } from '../../shared/services/auth';
-
 @Component({
   selector: 'app-sidebar',
   imports: [
@@ -27,27 +25,7 @@ export class Sidebar {
   @Output()
   fecharMenuSolicitado = new EventEmitter<void>();
 
-  constructor(
-    private authService: AuthService
-  ) {}
-
   fecharMenu(): void {
     this.fecharMenuSolicitado.emit();
-  }
-
-  ehAdministrador(): boolean {
-    return this.authService.ehAdministrador();
-  }
-
-  ehRH(): boolean {
-    return this.authService.ehRH();
-  }
-
-  podeVerColaboradores(): boolean {
-    return this.authService.ehAdministrador() || this.authService.ehRH();
-  }
-
-  podeVerEpis(): boolean {
-    return this.authService.ehAdministrador() || this.authService.ehTecnicoSeguranca();
   }
 }

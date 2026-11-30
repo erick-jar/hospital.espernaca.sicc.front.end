@@ -1,0 +1,70 @@
+.operation-panel {
+  display: grid;
+  gap: 16px;
+}
+
+.operation-toolbar {
+  display: flex;
+  align-items: end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.filter-field {
+  display: grid;
+  gap: 6px;
+  min-width: 240px;
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.action-button {
+  margin-left: auto;
+}
+
+.table-card {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+}
+
+.table {
+  margin: 0;
+}
+
+.empty-state {
+  margin: 0;
+  padding: 28px;
+  color: var(--text-soft);
+  text-align: center;
+}
+
+.form-field {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.modal-custom-body {
+  padding: 20px;
+}
+
+.modal-custom-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+@media (max-width: 640px) {
+  .filter-field,
+  .action-button {
+    width: 100%;
+  }
+
+  .action-button {
+    margin-left: 0;
+  }
+}

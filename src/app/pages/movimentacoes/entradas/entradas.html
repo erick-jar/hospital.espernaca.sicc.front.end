@@ -1,0 +1,75 @@
+<section class="operation-panel">
+  <div class="operation-toolbar">
+    <label class="filter-field">
+      <span>Buscar EPI</span>
+      <input class="form-control" type="search" [(ngModel)]="termoBusca" placeholder="Nome, código ou categoria..." />
+    </label>
+    @if (!somenteLeitura) {
+      <button class="btn btn-primary action-button" type="button" (click)="abrirNovaEntrada()">Nova Entrada / Compra</button>
+    }
+  </div>
+
+  @if (erro) { <div class="alert alert-danger" role="alert">{{ erro }}</div> }
+  <div class="table-card">
+    @if (itensFiltrados.length === 0) {
+      <p class="empty-state">Nenhum EPI encontrado.</p>
+    } @else {
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead><tr><th>Código</th><th>EPI</th><th>Saldo atual</th><th>Mínimo</th><th></th></tr></thead>
+          <tbody>
+            @for (item of itensFiltrados; track item.epiId) {
+              <tr>
+                <td>{{ item.codigo }}</td>
+                <td>{{ item.nome }}</td>
+                <td>{{ item.quantidade }}</td>
+                <td>{{ item.minimo }}</td>
+                <td class="text-end">
+                  @if (!somenteLeitura) {
+                    <button class="btn btn-sm btn-outline-primary" type="button" (click)="abrirNovaEntrada(item.epiId)">Registrar entrada</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</section>
+
+@if (modalAberto && !somenteLeitura) {
+  <div class="modal-backdrop-custom" (click)="modalAberto = false"></div>
+  <div class="modal-custom modal-custom-sm" role="dialog" aria-modal="true" aria-label="Registrar entrada de estoque">
+    <header class="modal-custom-header">
+      <h2>Nova Entrada / Compra</h2>
+      <button class="btn-icon" type="button" aria-label="Fechar" (click)="modalAberto = false">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </header>
+    <form class="modal-custom-body" (ngSubmit)="registrar()">
+      <div class="form-field">
+        <label class="form-label" for="entrada-epi">EPI *</label>
+        <select id="entrada-epi" class="form-select" name="epiId" [(ngModel)]="epiId" required>
+          <option [ngValue]="null">Selecione o EPI</option>
+          @for (item of itens; track item.epiId) {
+            <option [ngValue]="item.epiId">{{ item.codigo }} — {{ item.nome }}</option>
+          }
+        </select>
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="entrada-quantidade">Quantidade *</label>
+        <input id="entrada-quantidade" class="form-control" type="number" min="1" step="1" name="quantidade" [(ngModel)]="quantidade" required />
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="entrada-responsavel">Responsável *</label>
+        <input id="entrada-responsavel" class="form-control" type="text" name="responsavel" [(ngModel)]="responsavel" required />
+      </div>
+      @if (erro) { <div class="alert alert-danger mt-3" role="alert">{{ erro }}</div> }
+      <footer class="modal-custom-footer">
+        <button class="btn btn-outline-primary" type="button" (click)="modalAberto = false">Cancelar</button>
+        <button class="btn btn-primary" type="submit" [disabled]="salvando">Registrar entrada</button>
+      </footer>
+    </form>
+  </div>
+}

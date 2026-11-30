@@ -1,0 +1,39 @@
+<section class="report-panel">
+  <div class="report-toolbar">
+    <label class="filter-field">
+      <span>Buscar treinamento ou NR</span>
+      <input class="form-control" type="search" [(ngModel)]="termoBusca" placeholder="Título, NR, instrutor..." />
+    </label>
+    <label class="filter-field">
+      <span>Validade</span>
+      <select class="form-select" [(ngModel)]="filtroValidade">
+        <option value="TODOS">Todos</option><option value="VENCIDOS">Vencidos</option>
+        <option value="A_VENCER">Vencem em até 30 dias</option><option value="VALIDOS">Válidos por mais de 30 dias</option>
+      </select>
+    </label>
+    <button class="btn btn-primary export-button" type="button" (click)="exportarCsv()" [disabled]="treinamentosFiltrados.length === 0">Exportar CSV</button>
+  </div>
+  @if (erroLista) { <div class="alert alert-danger" role="alert">{{ erroLista }}</div> }
+  @if (erroExportacao) { <div class="alert alert-danger" role="alert">{{ erroExportacao }}</div> }
+  <div class="table-card">
+    @if (treinamentosFiltrados.length === 0) {
+      <p class="empty-state">Nenhum treinamento corresponde aos filtros.</p>
+    } @else {
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead><tr><th>NR</th><th>Treinamento</th><th>Instrutor</th><th>Local</th><th>Realização</th><th>Validade</th><th>Status</th></tr></thead>
+          <tbody>
+            @for (item of treinamentosFiltrados; track item.id ?? item.titulo) {
+              <tr>
+                <td>{{ item.norma || '—' }}</td><td>{{ item.titulo }}</td><td>{{ item.instrutor || '—' }}</td>
+                <td>{{ item.local || '—' }}</td>
+                <td>{{ item.dataRealizacao ? (item.dataRealizacao | date: 'dd/MM/yyyy') : '—' }}</td>
+                <td>{{ item.dataValidade ? (item.dataValidade | date: 'dd/MM/yyyy') : '—' }}</td><td>{{ item.status }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</section>

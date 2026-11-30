@@ -1,0 +1,180 @@
+<section class="operation-panel">
+  <div class="operation-toolbar">
+    <label class="filter-field">
+      <span>Buscar requisição</span>
+      <input class="form-control" type="search" [(ngModel)]="termoBusca" placeholder="Colaborador, matrícula ou EPI..." />
+    </label>
+    @if (podeCriar) {
+      <button class="btn btn-primary action-button" type="button" (click)="abrirNova()">Nova requisição</button>
+    }
+  </div>
+
+  @if (erro) { <div class="alert alert-danger" role="alert">{{ erro }}</div> }
+
+  <div class="table-card">
+    @if (solicitacoesFiltradas.length === 0) {
+      <p class="empty-state">Nenhuma requisição encontrada.</p>
+    } @else {
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>Solicitante</th><th>Colaborador</th><th>EPI</th><th>Qtd.</th>
+              <th>Motivo</th><th>Solicitada em</th><th>Status</th><th>Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of solicitacoesFiltradas; track item.id) {
+              <tr [id]="'solicitacao-' + item.id" [class.table-warning]="item.id === solicitacaoSelecionadaId">
+                <td>{{ item.solicitante }}</td>
+                <td>{{ item.colaborador }} <small>({{ item.matricula }})</small></td>
+                <td>{{ item.epi }}</td>
+                <td>{{ item.quantidade }}</td>
+                <td>{{ item.motivo }}</td>
+                <td>{{ item.criadaEm | date: 'dd/MM/yyyy HH:mm' }}</td>
+                <td>
+                  <span class="status-badge"
+                    [class.status-pending]="item.status === 'AGUARDANDO_TST'"
+                    [class.status-approved]="item.status === 'APROVADO_TST'"
+                    [class.status-delivered]="item.status === 'ENTREGUE'"
+                    [class.status-rejected]="item.status === 'RECUSADO'">
+                    {{ descricaoStatus(item.status) }}
+                  </span>
+                  @if (item.justificativaRecusa) {
+                    <small class="d-block mt-1">{{ item.justificativaRecusa }}</small>
+                  }
+                </td>
+                <td>
+                  @if (podeAprovarTecnicamente(item) || podeConfirmarEntrega(item) || podeRecusar(item)) {
+                    <div class="row-actions">
+                      @if (podeAprovarTecnicamente(item)) {
+                        <button class="btn btn-sm btn-outline-primary" type="button"
+                          [disabled]="processandoId !== null" (click)="aprovarTecnicamente(item)">
+                          Aprovar Tecnicamente
+                        </button>
+                      }
+                      @if (podeConfirmarEntrega(item)) {
+                        <button class="btn btn-sm btn-primary" type="button"
+                          [disabled]="processandoId !== null" (click)="confirmarEntrega(item)">
+                          Confirmar Entrega
+                        </button>
+                      }
+                      @if (podeRecusar(item)) {
+                        <button class="btn btn-sm btn-outline-danger" type="button"
+                          [disabled]="processandoId !== null" (click)="abrirRecusa(item)">
+                          {{ item.status === 'APROVADO_TST' ? 'Recusar (sem estoque)' : 'Recusar' }}
+                        </button>
+                      }
+                    </div>
+                  } @else if (item.movimentacaoEpiId) {
+                    <span>Movimentação #{{ item.movimentacaoEpiId }}</span>
+                  } @else {
+                    <span>—</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</section>
+
+@if (modalAberto && podeCriar) {
+  <div class="modal-backdrop-custom" (click)="fecharModal()"></div>
+  <div class="modal-custom" role="dialog" aria-modal="true" aria-label="Nova requisição de EPI">
+    <header class="modal-custom-header">
+      <h2>Nova requisição de EPI</h2>
+      <button class="btn-icon" type="button" aria-label="Fechar" (click)="fecharModal()">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </header>
+    <form class="modal-custom-body" (ngSubmit)="criar()">
+      <div class="form-grid">
+        <div class="form-field">
+          <label class="form-label" for="req-colaborador">Colaborador *</label>
+          <select id="req-colaborador" class="form-select" name="colaboradorId" [(ngModel)]="novaSolicitacao.colaboradorId" required>
+            <option [ngValue]="0">Selecione o colaborador</option>
+            @for (colaborador of colaboradores; track colaborador.id) {
+              <option [ngValue]="colaborador.id">{{ colaborador.nome }} — {{ colaborador.matricula }}</option>
+            }
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="req-epi">EPI *</label>
+          <select id="req-epi" class="form-select" name="epiId" [(ngModel)]="novaSolicitacao.epiId" required>
+            <option [ngValue]="0">Selecione o EPI</option>
+            @for (epi of epis; track epi.id) {
+              <option [ngValue]="epi.id">{{ epi.nome }} ({{ epi.unidadeMedida }})</option>
+            }
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="req-quantidade">Quantidade *</label>
+          <input id="req-quantidade" class="form-control" type="number" min="1" step="1" name="quantidade" [(ngModel)]="novaSolicitacao.quantidade" required />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="req-motivo">Motivo *</label>
+          <select id="req-motivo" class="form-select" name="motivo" [(ngModel)]="novaSolicitacao.motivo">
+            @for (motivo of motivosSolicitacao; track motivo) { <option [value]="motivo">{{ motivo }}</option> }
+          </select>
+        </div>
+        <div class="form-field form-field-wide">
+          <label class="form-label" for="req-justificativa">Justificativa</label>
+          <textarea id="req-justificativa" class="form-control" name="justificativa" maxlength="450" rows="3" [(ngModel)]="novaSolicitacao.justificativa"></textarea>
+        </div>
+        <label class="form-check">
+          <input class="form-check-input" type="checkbox" name="termoAssinado" [(ngModel)]="novaSolicitacao.termoAssinado" />
+          <span class="form-check-label">Termo de recebimento assinado</span>
+        </label>
+      </div>
+      @if (erro) { <div class="alert alert-danger mt-3" role="alert">{{ erro }}</div> }
+      <footer class="modal-custom-footer">
+        <button class="btn btn-outline-primary" type="button" (click)="fecharModal()">Cancelar</button>
+        <button class="btn btn-primary" type="submit" [disabled]="salvando">Enviar requisição</button>
+      </footer>
+    </form>
+  </div>
+}
+
+@if (modalRecusaAberto && solicitacaoParaRecusar && podeRecusar(solicitacaoParaRecusar)) {
+  <div class="modal-backdrop-custom" (click)="fecharRecusa()"></div>
+  <div class="modal-custom modal-custom-sm" role="dialog" aria-modal="true" aria-labelledby="titulo-recusa">
+    <header class="modal-custom-header">
+      <h2 id="titulo-recusa">Recusar solicitação</h2>
+      <button class="btn-icon" type="button" aria-label="Fechar" (click)="fecharRecusa()">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </header>
+    <form class="modal-custom-body" (ngSubmit)="confirmarRecusa()">
+      <p>
+        {{ solicitacaoParaRecusar.colaborador }} — {{ solicitacaoParaRecusar.epi }}
+        @if (solicitacaoParaRecusar.status === 'APROVADO_TST') {
+          <span> (falta de estoque físico)</span>
+        }
+      </p>
+      <div class="form-field">
+        <label class="form-label" for="justificativa-recusa">Justificativa obrigatória *</label>
+        <textarea
+          id="justificativa-recusa"
+          class="form-control"
+          name="justificativaRecusa"
+          rows="4"
+          maxlength="450"
+          required
+          [(ngModel)]="justificativaRecusa"
+        ></textarea>
+      </div>
+      @if (erro) {
+        <div class="alert alert-danger mt-3" role="alert">{{ erro }}</div>
+      }
+      <footer class="modal-custom-footer">
+        <button class="btn btn-outline-primary" type="button" (click)="fecharRecusa()">Cancelar</button>
+        <button class="btn btn-danger" type="submit" [disabled]="processandoId !== null || !justificativaRecusa.trim()">
+          Confirmar recusa
+        </button>
+      </footer>
+    </form>
+  </div>
+}

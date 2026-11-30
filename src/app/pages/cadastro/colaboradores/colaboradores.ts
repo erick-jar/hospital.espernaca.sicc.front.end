@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, Input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { mensagemDeErro } from '../../../shared/api';
@@ -15,6 +15,8 @@ import { FuncaoService } from '../../../shared/services/funcao';
   styleUrl: './colaboradores.css'
 })
 export class Colaboradores {
+  @Input() somenteLeitura = false;
+
   colaboradores: Colaborador[] = [];
 
   // Funções vindas do back end (GET /api/funcoes) para o select do formulário
@@ -101,6 +103,10 @@ export class Colaboradores {
       funcao: '',
       admissao: '',
       contato: '',
+      tamanhoCalcado: '',
+      tamanhoLuva: '',
+      tamanhoVestimenta: '',
+      turno: '',
       status: 'Ativo'
     };
   }
@@ -120,6 +126,7 @@ export class Colaboradores {
   }
 
   abrirNovo(): void {
+    if (this.somenteLeitura) return;
     this.modoEdicao = false;
     this.colaboradorEmEdicaoId = null;
     this.formulario = this.formularioVazio();
@@ -129,6 +136,7 @@ export class Colaboradores {
   }
 
   abrirEdicao(colaborador: Colaborador): void {
+    if (this.somenteLeitura) return;
     this.modoEdicao = true;
     this.colaboradorEmEdicaoId = colaborador.id;
     this.formulario = {
@@ -140,6 +148,10 @@ export class Colaboradores {
       funcao: colaborador.funcao,
       admissao: colaborador.admissao,
       contato: colaborador.contato ?? '',
+      tamanhoCalcado: colaborador.tamanhoCalcado ?? '',
+      tamanhoLuva: colaborador.tamanhoLuva ?? '',
+      tamanhoVestimenta: colaborador.tamanhoVestimenta ?? '',
+      turno: colaborador.turno ?? '',
       status: colaborador.status
     };
     this.tentouSalvar = false;
@@ -162,6 +174,7 @@ export class Colaboradores {
   }
 
   salvar(): void {
+    if (this.somenteLeitura) return;
     this.tentouSalvar = true;
     this.mensagemErro = '';
 
@@ -198,6 +211,7 @@ export class Colaboradores {
   }
 
   confirmarExclusao(colaborador: Colaborador): void {
+    if (this.somenteLeitura) return;
     this.erroExclusao = '';
     this.colaboradorParaExcluir = colaborador;
   }
@@ -207,6 +221,7 @@ export class Colaboradores {
   }
 
   excluir(): void {
+    if (this.somenteLeitura) return;
     if (!this.colaboradorParaExcluir) {
       return;
     }

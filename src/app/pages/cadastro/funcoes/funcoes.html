@@ -10,10 +10,12 @@
     />
   </div>
 
-  <button type="button" class="btn btn-primary" (click)="abrirNovo()">
-    <i class="bi bi-plus-lg" aria-hidden="true"></i>
-    Nova função
-  </button>
+  @if (!somenteLeitura) {
+    <button type="button" class="btn btn-primary" (click)="abrirNovo()">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      Nova função
+    </button>
+  }
 </div>
 
 @if (erroLista) {
@@ -35,8 +37,10 @@
             <th>Nome</th>
             <th>Setor</th>
             <th>EPIs obrigatórios</th>
+            <th>Treinamentos obrigatórios</th>
+            <th>Grau de risco</th>
             <th>Status</th>
-            <th class="text-end">Ações</th>
+            @if (!somenteLeitura) { <th class="text-end">Ações</th> }
           </tr>
         </thead>
         <tbody>
@@ -46,6 +50,8 @@
               <td>{{ funcao.nome }}</td>
               <td>{{ funcao.setor }}</td>
               <td>{{ funcao.episObrigatorios.join(', ') || '—' }}</td>
+              <td>{{ funcao.treinamentosObrigatorios.join(', ') || '—' }}</td>
+              <td>{{ funcao.grauRisco }}</td>
               <td>
                 <span
                   class="badge"
@@ -55,15 +61,16 @@
                   {{ funcao.status }}
                 </span>
               </td>
-              <td class="text-end">
-                <button type="button" class="btn-icon" title="Editar" aria-label="Editar função" (click)="abrirEdicao(funcao)">
-                  <i class="bi bi-pencil-fill" aria-hidden="true"></i>
-                </button>
-
-                <button type="button" class="btn-icon btn-icon-danger" title="Excluir" aria-label="Excluir função" (click)="confirmarExclusao(funcao)">
-                  <i class="bi bi-trash-fill" aria-hidden="true"></i>
-                </button>
-              </td>
+              @if (!somenteLeitura) {
+                <td class="text-end">
+                  <button type="button" class="btn-icon" title="Editar" aria-label="Editar função" (click)="abrirEdicao(funcao)">
+                    <i class="bi bi-pencil-fill" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" class="btn-icon btn-icon-danger" title="Excluir" aria-label="Excluir função" (click)="confirmarExclusao(funcao)">
+                    <i class="bi bi-trash-fill" aria-hidden="true"></i>
+                  </button>
+                </td>
+              }
             </tr>
           }
         </tbody>
@@ -72,7 +79,7 @@
   }
 </div>
 
-@if (modalAberto) {
+@if (modalAberto && !somenteLeitura) {
   <div class="modal-backdrop-custom" (click)="fecharModal()"></div>
 
   <div class="modal-custom" role="dialog" aria-modal="true" aria-label="Formulário de função">
@@ -95,7 +102,18 @@
 
         <div class="form-field">
           <label class="form-label" for="setor">Setor relacionado *</label>
-          <input id="setor" type="text" class="form-control" [(ngModel)]="formulario.setor" name="setor" required />
+          <select id="setor" class="form-select" [(ngModel)]="formulario.setor" name="setor" required>
+            <option value="">Selecione um setor...</option>
+            @for (setor of setores; track setor.id) {
+              <option [value]="setor.nome">{{ setor.nome }}</option>
+            }
+          </select>
+          @if (erroSetores) {
+            <small class="form-error">{{ erroSetores }}</small>
+          }
+          @if (tentouSalvar && !formulario.setor) {
+            <small class="form-error">Selecione um setor.</small>
+          }
         </div>
 
         <div class="form-field" style="grid-column: 1 / -1;">
@@ -114,6 +132,29 @@
             placeholder="Ex.: Luva de Látex, Máscara N95"
           />
           <small class="form-error" style="color: var(--text-soft);">Separe os itens por vírgula.</small>
+        </div>
+
+        <div class="form-field" style="grid-column: 1 / -1;">
+          <label class="form-label" for="treinamentos">Treinamentos obrigatórios</label>
+          <input
+            id="treinamentos"
+            type="text"
+            class="form-control"
+            [(ngModel)]="formulario.treinamentosObrigatoriosTexto"
+            name="treinamentos"
+            placeholder="Ex.: NR-32, NR-05"
+          />
+          <small class="form-error" style="color: var(--text-soft);">Separe os itens por vírgula.</small>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="grauRisco">Grau de risco</label>
+          <select id="grauRisco" class="form-select" [(ngModel)]="formulario.grauRisco" name="grauRisco">
+            <option value="BAIXO">Baixo</option>
+            <option value="MEDIO">Médio</option>
+            <option value="ALTO">Alto</option>
+            <option value="CRITICO">Crítico</option>
+          </select>
         </div>
 
         <div class="form-field">
@@ -140,7 +181,7 @@
   </div>
 }
 
-@if (funcaoParaExcluir) {
+@if (funcaoParaExcluir && !somenteLeitura) {
   <div class="modal-backdrop-custom" (click)="cancelarExclusao()"></div>
 
   <div class="modal-custom modal-custom-sm" role="alertdialog" aria-modal="true">

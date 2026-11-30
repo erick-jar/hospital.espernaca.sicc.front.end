@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, Input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { mensagemDeErro } from '../../../shared/api';
@@ -13,6 +13,8 @@ import { EpiService } from '../../../shared/services/epi';
   styleUrl: './epis.css'
 })
 export class Epis {
+  @Input() somenteLeitura = false;
+
   epis: Epi[] = [];
   termoBusca = '';
 
@@ -63,6 +65,8 @@ export class Epis {
       fabricante: '',
       categoria: '',
       estoqueMinimo: 0,
+      unidadeMedida: 'UNIDADE',
+      periodicidadeTrocaDias: null,
       status: 'Ativo'
     };
   }
@@ -82,6 +86,7 @@ export class Epis {
   }
 
   abrirNovo(): void {
+    if (this.somenteLeitura) return;
     this.modoEdicao = false;
     this.epiEmEdicaoId = null;
     this.formulario = this.formularioVazio();
@@ -91,6 +96,7 @@ export class Epis {
   }
 
   abrirEdicao(epi: Epi): void {
+    if (this.somenteLeitura) return;
     this.modoEdicao = true;
     this.epiEmEdicaoId = epi.id;
     this.formulario = {
@@ -102,6 +108,8 @@ export class Epis {
       fabricante: epi.fabricante,
       categoria: epi.categoria,
       estoqueMinimo: epi.estoqueMinimo,
+      unidadeMedida: epi.unidadeMedida ?? 'UNIDADE',
+      periodicidadeTrocaDias: epi.periodicidadeTrocaDias ?? null,
       status: epi.status
     };
     this.tentouSalvar = false;
@@ -120,11 +128,16 @@ export class Epis {
       this.formulario.ca.trim() &&
       this.formulario.validade.trim() &&
       this.formulario.fabricante.trim() &&
-      this.formulario.categoria.trim()
+      this.formulario.categoria.trim() &&
+      this.formulario.unidadeMedida.trim() &&
+      (this.formulario.periodicidadeTrocaDias === null ||
+        (Number.isInteger(this.formulario.periodicidadeTrocaDias) &&
+          this.formulario.periodicidadeTrocaDias > 0))
     );
   }
 
   salvar(): void {
+    if (this.somenteLeitura) return;
     this.tentouSalvar = true;
     this.mensagemErro = '';
 
@@ -161,6 +174,7 @@ export class Epis {
   }
 
   confirmarExclusao(epi: Epi): void {
+    if (this.somenteLeitura) return;
     this.erroExclusao = '';
     this.epiParaExcluir = epi;
   }
@@ -170,6 +184,7 @@ export class Epis {
   }
 
   excluir(): void {
+    if (this.somenteLeitura) return;
     if (!this.epiParaExcluir) {
       return;
     }

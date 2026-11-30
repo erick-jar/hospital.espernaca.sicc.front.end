@@ -8,6 +8,7 @@ import { EpiService } from '../../shared/services/epi';
 import {
   MovimentacaoEpi,
   MovimentacaoEpiService,
+  MotivoMovimentacaoEpi,
   StatusMovimentacaoEpi,
   TipoMovimentacaoEpi
 } from '../../shared/services/movimentacao-epi';
@@ -21,6 +22,8 @@ interface FormularioMovimentacao {
   data: string;
   status: StatusMovimentacaoEpi;
   observacoes: string;
+  motivo: MotivoMovimentacaoEpi;
+  termoAssinado: boolean;
 }
 
 @Component({
@@ -67,7 +70,9 @@ export class GestaoDeEpis {
       quantidade: 1,
       data: this.hoje(),
       status: 'Concluído',
-      observacoes: ''
+      observacoes: '',
+      motivo: 'PRIMEIRA_ENTREGA',
+      termoAssinado: false
     };
   }
 
@@ -147,6 +152,8 @@ export class GestaoDeEpis {
         epiId: this.formulario.epiId,
         quantidade,
         data: this.formulario.data,
+        motivo: this.formulario.tipo === 'Devolução' ? undefined : this.formulario.motivo,
+        termoAssinado: this.formulario.termoAssinado,
         status: this.formulario.status,
         observacoes: this.formulario.observacoes
       })

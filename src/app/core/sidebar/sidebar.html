@@ -43,62 +43,24 @@
       <span>Dashboard</span>
     </a>
 
-    @if (podeVerColaboradores()) {
-      <a
-        routerLink="/cadastro"
-        [queryParams]="{ tab: 'colaboradores' }"
-        routerLinkActive="active"
-        class="menu-item"
-        (click)="fecharMenu()"
-      >
-        <i class="bi bi-people-fill" aria-hidden="true"></i>
-        <span>{{ 'Cadastros' }}</span>
-      </a>
-    }
-
-    <!-- @if (podeVerEpis()) {
-      <a
-        routerLink="/cadastro"
-        [queryParams]="{ tab: 'epis' }"
-        routerLinkActive="active"
-        class="menu-item"
-        (click)="fecharMenu()"
-      >
-        <i class="bi bi-shield-fill-check" aria-hidden="true"></i>
-        <span>EPIs</span>
-      </a>
-    } -->
-
-                <!-- Parte do Gustavo-->
-      <a
-    routerLink="/gestao-de-epis"
-    routerLinkActive="active"
-    class="menu-item"
-    (click)="fecharMenu()"      
-  >
-    <i class="bi bi-box-seam-fill" aria-hidden="true"></i>
-    <span>Gestão de EPIs</span>
-  </a>      
-                  <!--//////-->
-
     <a
-      routerLink="/estoque"
+      routerLink="/cadastro"
       routerLinkActive="active"
       class="menu-item"
       (click)="fecharMenu()"
     >
-      <i class="bi bi-box-seam-fill" aria-hidden="true"></i>
-      <span>Estoque</span>
+      <i class="bi bi-people-fill" aria-hidden="true"></i>
+      <span>Cadastros</span>
     </a>
 
     <a
-      routerLink="/treinamentos"
+      routerLink="/movimentacoes"
       routerLinkActive="active"
       class="menu-item"
       (click)="fecharMenu()"
     >
-      <i class="bi bi-mortarboard-fill" aria-hidden="true"></i>
-      <span>Treinamentos</span>
+      <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+      <span>Movimentações</span>
     </a>
 
     <a
@@ -111,23 +73,6 @@
       <span>Relatórios</span>
     </a>
 
-    @if (ehAdministrador())
-    
-    {
-      <span class="menu-label secondary-label">
-        Administração
-      </span>
-
-      <a
-        routerLink="/configuracoes"
-        routerLinkActive="active"
-        class="menu-item"
-        (click)="fecharMenu()"
-      >
-        <i class="bi bi-gear-fill" aria-hidden="true"></i>
-        <span>Configurações</span>
-      </a>
-    }
   </nav>
 
   <footer class="sidebar-footer">

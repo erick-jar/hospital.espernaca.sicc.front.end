@@ -1,0 +1,203 @@
+<div class="toolbar">
+  <div class="busca">
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <input
+      type="text"
+      class="form-control"
+      placeholder="Buscar treinamento, NR ou instrutor"
+      [(ngModel)]="termoBusca"
+      aria-label="Buscar treinamento"
+    />
+  </div>
+
+  <select class="form-select" style="max-width: 200px;" [(ngModel)]="statusFiltro" aria-label="Filtrar por status">
+    <option value="TODOS">Todos os status</option>
+    <option value="Concluído">Concluídos</option>
+    <option value="Agendado">Agendados</option>
+    <option value="Vencido">Vencidos</option>
+  </select>
+
+  @if (!somenteLeitura) {
+    <button type="button" class="btn btn-primary" (click)="abrirModalNovo()">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      Novo Treinamento
+    </button>
+  }
+</div>
+
+@if (erroLista) {
+  <div class="alert alert-danger" role="alert">{{ erroLista }}</div>
+}
+
+<div class="table-card">
+  @if (treinamentosFiltrados.length === 0) {
+    <div class="empty-state">
+      <i class="bi bi-mortarboard-fill" aria-hidden="true"></i>
+      <p>Nenhum treinamento encontrado.</p>
+    </div>
+  } @else {
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Norma / Título</th>
+            <th>Instrutor</th>
+            <th>Data Realização</th>
+            <th>Validade</th>
+            <th>Carga Horária</th>
+            <th>Status</th>
+            <th class="text-end">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of treinamentosFiltrados; track t.id) {
+            <tr>
+              <td>
+                @if (t.norma) {
+                  <code class="me-2">{{ t.norma }}</code>
+                }
+                <strong>{{ t.titulo }}</strong>
+              </td>
+              <td>{{ t.instrutor }}</td>
+              <td>{{ t.dataRealizacao | date: 'dd/MM/yyyy' }}</td>
+              <td>{{ t.dataValidade | date: 'dd/MM/yyyy' }}</td>
+              <td>{{ t.cargaHoraria }}h</td>
+              <td>
+                <span
+                  class="badge"
+                  [class.badge-success]="t.status === 'Concluído'"
+                  [class.badge-warning]="t.status === 'Agendado'"
+                  [class.badge-danger]="t.status === 'Vencido'"
+                >
+                  {{ t.status }}
+                </span>
+              </td>
+              <td class="text-end">
+                <button
+                  type="button"
+                  class="btn-icon"
+                  title="Ver participantes"
+                  [attr.aria-label]="'Ver participantes de ' + t.titulo + ' (' + t.participantes.length + ')'"
+                  (click)="verParticipantes(t)"
+                >
+                  <i class="bi bi-people-fill" aria-hidden="true"></i>
+                </button>
+                <span class="badge badge-neutral ms-1">{{ t.participantes.length }}</span>
+                @if (!somenteLeitura) {
+                  <button type="button" class="btn-icon" title="Editar" aria-label="Editar treinamento" (click)="abrirModalEditar(t)">
+                    <i class="bi bi-pencil-fill" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" class="btn-icon btn-icon-danger" title="Excluir" aria-label="Excluir treinamento" (click)="excluirTreinamento(t)">
+                    <i class="bi bi-trash-fill" aria-hidden="true"></i>
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+@if (exibirModal && !somenteLeitura) {
+  <div class="modal-backdrop-custom" (click)="fecharModal()"></div>
+
+  <div class="modal-custom" role="dialog" aria-modal="true" aria-label="Formulário de Treinamento">
+    <header class="modal-custom-header">
+      <h2>{{ modoEdicao ? 'Editar Treinamento' : 'Novo Treinamento' }}</h2>
+      <button type="button" class="btn-icon" aria-label="Fechar" (click)="fecharModal()">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <form class="modal-custom-body" (ngSubmit)="salvarTreinamento()">
+      <div class="form-grid">
+        <div class="form-field" style="grid-column: 1 / -1;">
+          <label class="form-label" for="titulo">Título do Treinamento *</label>
+          <input id="titulo" type="text" class="form-control" [(ngModel)]="novoTreinamento.titulo" name="titulo" required />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="norma">Norma (Ex: NR-35)</label>
+          <input id="norma" type="text" class="form-control" [(ngModel)]="novoTreinamento.norma" name="norma" />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="cargaHoraria">Carga Horária (horas)</label>
+          <input id="cargaHoraria" type="number" min="0" class="form-control" [(ngModel)]="novoTreinamento.cargaHoraria" name="cargaHoraria" />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="instrutor">Instrutor</label>
+          <input id="instrutor" type="text" class="form-control" [(ngModel)]="novoTreinamento.instrutor" name="instrutor" />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="local">Local</label>
+          <input id="local" type="text" class="form-control" [(ngModel)]="novoTreinamento.local" name="local" />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="dataRealizacao">Data da Realização *</label>
+          <input id="dataRealizacao" type="date" class="form-control" [(ngModel)]="novoTreinamento.dataRealizacao" name="dataRealizacao" required />
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="statusTreinamento">Status Inicial</label>
+          <select id="statusTreinamento" class="form-select" [(ngModel)]="novoTreinamento.status" name="status">
+            <option value="Agendado">Agendado</option>
+            <option value="Concluído">Concluído</option>
+            <option value="Vencido">Vencido</option>
+          </select>
+        </div>
+
+        <div class="form-field" style="grid-column: 1 / -1;">
+          <hr class="my-2 text-muted" />
+          <label class="form-label fw-bold mb-2">Adicionar Participantes</label>
+          <div class="row g-2 mb-3 align-items-end">
+            <div class="col-md-5">
+              <input type="text" class="form-control" placeholder="Nome (Ex: João Silva)" [(ngModel)]="novoParticipante.nome" name="partNome" />
+            </div>
+            <div class="col-md-4">
+              <input type="text" class="form-control" placeholder="Setor (Ex: Manutenção)" [(ngModel)]="novoParticipante.setor" name="partSetor" />
+            </div>
+            <div class="col-md-3">
+              <button type="button" class="btn btn-primary w-100" (click)="adicionarParticipanteModal()">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Adicionar
+              </button>
+            </div>
+          </div>
+
+          <div class="card shadow-none border">
+            <ul class="list-group list-group-flush" style="max-height: 180px; overflow-y: auto;">
+              @for (p of novoTreinamento.participantes; track $index; let i = $index) {
+                <li class="list-group-item d-flex justify-content-between align-items-center py-2">
+                  <div>
+                    <strong class="d-block text-dark">{{ p.nome }}</strong>
+                    <small class="text-muted">{{ p.setor }}</small>
+                  </div>
+                  <button type="button" class="btn-icon btn-icon-danger" title="Remover" (click)="removerParticipanteModal(i)">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                  </button>
+                </li>
+              } @empty {
+                <li class="list-group-item text-muted text-center py-3">
+                  Nenhum participante adicionado.
+                </li>
+              }
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <footer class="modal-custom-footer">
+        <button type="button" class="btn btn-outline-primary" (click)="fecharModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-check-lg" aria-hidden="true"></i>
+          Salvar
+        </button>
+      </footer>
+    </form>
+  </div>
+}

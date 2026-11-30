@@ -1,0 +1,47 @@
+<section class="report-panel">
+  <div class="report-toolbar">
+    <label class="filter-field">
+      <span>Buscar EPI</span>
+      <input class="form-control" type="search" [(ngModel)]="termoBusca" placeholder="Nome, código, categoria..." />
+    </label>
+    <label class="critical-filter">
+      <input type="checkbox" [(ngModel)]="somenteCriticos" />
+      Somente estoque crítico
+    </label>
+    <button class="btn btn-primary export-button" type="button" (click)="exportarCsv()" [disabled]="itensFiltrados.length === 0">
+      Exportar CSV
+    </button>
+  </div>
+  @if (erroLista) { <div class="alert alert-danger" role="alert">{{ erroLista }}</div> }
+  @if (erroExportacao) { <div class="alert alert-danger" role="alert">{{ erroExportacao }}</div> }
+  <div class="table-card">
+    @if (itensFiltrados.length === 0) {
+      <p class="empty-state">Nenhum item corresponde aos filtros.</p>
+    } @else {
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr><th>Código</th><th>EPI</th><th>Categoria</th><th>Saldo</th><th>Mínimo</th><th>Status</th><th>Validade</th></tr>
+          </thead>
+          <tbody>
+            @for (item of itensFiltrados; track item.epiId) {
+              <tr>
+                <td>{{ item.codigo }}</td>
+                <td>{{ item.nome }}</td>
+                <td>{{ item.categoria }}</td>
+                <td>{{ item.quantidade }}</td>
+                <td>{{ item.minimo }}</td>
+                <td>
+                  <span class="badge" [class.badge-danger]="item.quantidade <= item.minimo">
+                    {{ item.quantidade <= item.minimo ? 'Crítico' : item.status }}
+                  </span>
+                </td>
+                <td>{{ item.validade }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</section>

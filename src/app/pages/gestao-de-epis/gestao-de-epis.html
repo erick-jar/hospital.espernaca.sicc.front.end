@@ -70,6 +70,25 @@
           </div>
         </div>
 
+        <div class="linha">
+          <div class="campo">
+            <label>Motivo</label>
+            <select name="motivo" [(ngModel)]="formulario.motivo">
+              <option value="PRIMEIRA_ENTREGA">Primeira entrega</option>
+              <option value="DESGASTE_NATURAL">Desgaste natural</option>
+              <option value="DANO_ACIDENTAL">Dano acidental</option>
+              <option value="PERDA">Perda</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label class="d-flex align-items-center gap-2">
+              <input type="checkbox" name="termoAssinado" [(ngModel)]="formulario.termoAssinado" />
+              Termo assinado
+            </label>
+          </div>
+        </div>
+
         <div class="campo">
           <label>Observações</label>
           <textarea

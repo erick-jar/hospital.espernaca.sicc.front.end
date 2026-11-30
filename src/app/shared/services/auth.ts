@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable, map, tap } from 'rxjs';
 
 import { API_URL } from '../api';
+import { StatusSolicitacaoEpi } from '../models/solicitacao-epi.model';
 
 export interface UsuarioAutenticado {
   id?: number;
@@ -85,6 +86,83 @@ export class AuthService {
 
   ehTecnicoSeguranca(): boolean {
     return this.usuarioAtual?.perfil === 'Técnico de Segurança';
+  }
+
+  podeAcessarConfiguracoes(): boolean {
+    return this.ehAdministrador();
+  }
+
+  podeAcessarUsuarios(): boolean {
+    return this.ehAdministrador();
+  }
+
+  podeAcessarCadastros(): boolean {
+    return this.ehAdministrador() || this.ehRH() || this.ehTecnicoSeguranca();
+  }
+
+  podeEditarColaboradores(): boolean {
+    return this.ehAdministrador() || this.ehRH();
+  }
+
+  podeEditarSetores(): boolean {
+    return this.ehAdministrador() || this.ehRH();
+  }
+
+  podeEditarFuncoes(): boolean {
+    return this.ehAdministrador() || this.ehRH();
+  }
+
+  podeEditarEpis(): boolean {
+    return this.ehAdministrador() || this.ehTecnicoSeguranca();
+  }
+
+  podeEditarMovimentacoes(): boolean {
+    return this.ehAdministrador() || this.ehTecnicoSeguranca();
+  }
+
+  podeEditarEstoque(): boolean {
+    return this.ehAdministrador() || this.ehTecnicoSeguranca();
+  }
+
+  podeEditarTreinamentos(): boolean {
+    return this.ehAdministrador() || this.ehTecnicoSeguranca();
+  }
+
+  podeCriarSolicitacaoEpi(): boolean {
+    return this.ehAdministrador();
+  }
+
+  podeAprovarSolicitacaoEpi(): boolean {
+    return this.ehAdministrador() || this.ehTecnicoSeguranca();
+  }
+
+  podeConfirmarEntregaEpi(): boolean {
+    return this.ehAdministrador() || this.ehRH();
+  }
+
+  podeVerSolicitacaoEpi(status: StatusSolicitacaoEpi): boolean {
+    if (this.ehAdministrador()) return true;
+    if (status === 'AGUARDANDO_TST') return this.ehTecnicoSeguranca();
+    if (status === 'APROVADO_TST') return this.ehRH();
+    return false;
+  }
+
+  podeRecusarSolicitacaoEpi(status: StatusSolicitacaoEpi): boolean {
+    if (status === 'AGUARDANDO_TST') return this.podeAprovarSolicitacaoEpi();
+    if (status === 'APROVADO_TST') return this.podeConfirmarEntregaEpi();
+    return false;
+  }
+
+  podeConsultarMovimentacoes(): boolean {
+    return this.ehAdministrador() || this.ehRH() || this.ehTecnicoSeguranca();
+  }
+
+  podeVerRelatoriosDePessoas(): boolean {
+    return this.ehAdministrador() || this.ehRH();
+  }
+
+  podeVerRelatoriosDeSeguranca(): boolean {
+    return this.ehAdministrador() || this.ehTecnicoSeguranca();
   }
 
   private guardarSessao(resposta: LoginResposta): void {

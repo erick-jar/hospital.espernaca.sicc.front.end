@@ -10,7 +10,7 @@ export const adminGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  if (authService.ehAdministrador()) {
+  if (authService.podeAcessarConfiguracoes()) {
     return true;
   }
 

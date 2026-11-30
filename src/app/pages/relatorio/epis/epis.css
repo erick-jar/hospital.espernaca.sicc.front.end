@@ -1,0 +1,45 @@
+.report-panel {
+  display: grid;
+  gap: 16px;
+}
+.report-toolbar {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.filter-field {
+  display: grid;
+  gap: 6px;
+  min-width: 220px;
+  color: var(--text-soft);
+  font-size: 13px;
+  font-weight: 700;
+}
+.export-button {
+  margin-left: auto;
+}
+.table-card {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+}
+.table {
+  margin: 0;
+}
+.empty-state {
+  margin: 0;
+  padding: 28px;
+  color: var(--text-soft);
+  text-align: center;
+}
+@media (max-width: 640px) {
+  .filter-field {
+    width: 100%;
+  }
+  .export-button {
+    width: 100%;
+    margin-left: 0;
+  }
+}

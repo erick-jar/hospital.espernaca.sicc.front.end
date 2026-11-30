@@ -1,0 +1,26 @@
+<section class="page-container">
+  <header class="page-header">
+    <span class="page-subtitle">OPERAÇÃO DE EPIs</span>
+    <h1>Movimentações</h1>
+    <p>Gerencie requisições, entregas e entradas de estoque.</p>
+  </header>
+
+  <nav class="tabs" aria-label="Áreas de movimentação">
+    <button type="button" [class.active]="abaAtiva === 'requisicoes'" (click)="selecionarAba('requisicoes')">
+      Requisições e Entregas
+    </button>
+    @if (podeAcessarEntradas()) {
+      <button type="button" [class.active]="abaAtiva === 'entradas'" (click)="selecionarAba('entradas')">
+        Entrada de Estoque
+      </button>
+    }
+  </nav>
+
+  <section class="tab-content">
+    @if (abaAtiva === 'requisicoes') {
+      <app-requisicoes [somenteLeitura]="!podeConsultarRequisicoes()" />
+    } @else if (abaAtiva === 'entradas' && podeAcessarEntradas()) {
+      <app-entradas-estoque [somenteLeitura]="!podeAcessarEntradas()" />
+    }
+  </section>
+</section>

@@ -5,51 +5,88 @@ import { AuthService } from '../../shared/services/auth';
 import { Colaboradores } from './colaboradores/colaboradores';
 import { Epis } from './epis/epis';
 import { Funcoes } from './funcoes/funcoes';
+import { Setores } from './setores/setores';
+import { Treinamentos } from './treinamento/treinamento';
 
-type TabCadastro = 'colaboradores' | 'epis' | 'funcoes';
+type TabCadastro =
+  | 'setores'
+  | 'funcoes'
+  | 'epis'
+  | 'treinamentos'
+  | 'colaboradores';
 
 @Component({
   selector: 'app-cadastro',
-  imports: [Colaboradores, Epis, Funcoes],
+  imports: [Colaboradores, Setores, Epis, Funcoes, Treinamentos],
   templateUrl: './cadastro.html',
   styleUrl: './cadastro.css'
 })
 export class Cadastro {
-  tabAtiva: TabCadastro = 'colaboradores';
+  tabAtiva: TabCadastro | null;
 
   constructor(
-    private authService: AuthService,
+    private readonly authService: AuthService,
     private route: ActivatedRoute,
     private router: Router
   ) {
-    const tabParam = this.route.snapshot.queryParamMap.get('tab') as TabCadastro | null;
-
-    if (tabParam && this.tabPermitida(tabParam)) {
-      this.tabAtiva = tabParam;
-    } else if (!this.tabPermitida(this.tabAtiva)) {
-      this.tabAtiva = this.podeVerEpisEFuncoes() ? 'epis' : 'colaboradores';
-    }
+    this.tabAtiva = this.primeiraTabDisponivel();
+    this.route.queryParamMap.subscribe((params) => {
+      const tabParam = params.get('tab');
+      if (this.ehTabCadastro(tabParam) && this.podeAcessarTab(tabParam)) {
+        this.tabAtiva = tabParam;
+      } else if (tabParam !== null) {
+        const primeiraTab = this.primeiraTabDisponivel();
+        this.tabAtiva = primeiraTab;
+        if (primeiraTab !== null) {
+          this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { tab: primeiraTab },
+            queryParamsHandling: 'merge',
+            replaceUrl: true
+          });
+        }
+      }
+    });
   }
 
-  podeVerColaboradores(): boolean {
-    return this.authService.ehAdministrador() || this.authService.ehRH();
+  podeEditarColaboradores(): boolean {
+    return this.authService.podeEditarColaboradores();
   }
 
-  podeVerEpisEFuncoes(): boolean {
-    return this.authService.ehAdministrador() || this.authService.ehTecnicoSeguranca();
+  podeEditarSetores(): boolean {
+    return this.authService.podeEditarSetores();
   }
 
-  tabPermitida(tab: TabCadastro): boolean {
-    if (tab === 'colaboradores') {
-      return this.podeVerColaboradores();
-    }
-    return this.podeVerEpisEFuncoes();
+  podeEditarFuncoes(): boolean {
+    return this.authService.podeEditarFuncoes();
+  }
+
+  podeEditarEpis(): boolean {
+    return this.authService.podeEditarEpis();
+  }
+
+  podeEditarTreinamentos(): boolean {
+    return this.authService.podeEditarTreinamentos();
+  }
+
+  podeAcessarTab(tab: TabCadastro): boolean {
+    return this.authService.podeAcessarCadastros();
+  }
+
+  private ehTabCadastro(tab: string | null): tab is TabCadastro {
+    return tab === 'colaboradores' ||
+      tab === 'setores' ||
+      tab === 'epis' ||
+      tab === 'funcoes' ||
+      tab === 'treinamentos';
+  }
+
+  private primeiraTabDisponivel(): TabCadastro | null {
+    return this.authService.podeAcessarCadastros() ? 'setores' : null;
   }
 
   selecionarTab(tab: TabCadastro): void {
-    if (!this.tabPermitida(tab)) {
-      return;
-    }
+    if (!this.podeAcessarTab(tab)) return;
 
     this.tabAtiva = tab;
     this.router.navigate([], {

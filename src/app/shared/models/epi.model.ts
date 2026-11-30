@@ -10,6 +10,8 @@ export interface Epi {
   fabricante: string;
   categoria: string;
   estoqueMinimo: number;
+  unidadeMedida: string;
+  periodicidadeTrocaDias: number | null;
   status: StatusEpi;
   /** Saldo atual, calculado pelo back end (somente leitura). */
   quantidadeEstoque?: number;

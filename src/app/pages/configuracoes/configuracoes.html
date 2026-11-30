@@ -1,72 +1,31 @@
 <section class="settings-page">
   <header class="page-header">
     <section>
-      <span class="page-kicker">Administração</span>
-
+      <span class="page-kicker">ADMINISTRAÇÃO</span>
       <h1>Configurações</h1>
-
-      <p>Gerencie usuários, perfis, permissões e preferências do sistema.</p>
+      <p>Gerencie usuários e parâmetros de alertas do sistema.</p>
     </section>
-
-    <button type="button" class="btn btn-primary new-user-button">
-      <i class="bi bi-plus-lg" aria-hidden="true"></i>
-      Novo usuário
-    </button>
+    @if (abaAtiva === 'usuarios') {
+      <button type="button" class="btn btn-primary new-user-button" (click)="abrirNovoUsuario()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        Novo usuário
+      </button>
+    }
   </header>
 
   @if (mensagemSucesso) {
-    <aside class="alert alert-success settings-alert" role="status">
-      <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-      <span>{{ mensagemSucesso }}</span>
-    </aside>
+    <aside class="alert alert-success settings-alert" role="status">{{ mensagemSucesso }}</aside>
   }
-
   @if (mensagemErro) {
-    <aside class="alert alert-danger settings-alert" role="alert">
-      <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
-      <span>{{ mensagemErro }}</span>
-    </aside>
+    <aside class="alert alert-danger settings-alert" role="alert">{{ mensagemErro }}</aside>
   }
 
   <nav class="settings-tabs" aria-label="Seções das configurações">
-    <button
-      type="button"
-      class="tab-button"
-      [class.active]="abaAtiva === 'usuarios'"
-      (click)="alterarAba('usuarios')"
-    >
-      <i class="bi bi-people" aria-hidden="true"></i>
+    <button type="button" class="tab-button" [class.active]="abaAtiva === 'usuarios'" (click)="alterarAba('usuarios')">
       Usuários
     </button>
-
-    <button
-      type="button"
-      class="tab-button"
-      [class.active]="abaAtiva === 'perfis'"
-      (click)="alterarAba('perfis')"
-    >
-      <i class="bi bi-person-badge" aria-hidden="true"></i>
-      Perfis
-    </button>
-
-    <button
-      type="button"
-      class="tab-button"
-      [class.active]="abaAtiva === 'permissoes'"
-      (click)="alterarAba('permissoes')"
-    >
-      <i class="bi bi-shield-lock" aria-hidden="true"></i>
-      Permissões
-    </button>
-
-    <button
-      type="button"
-      class="tab-button"
-      [class.active]="abaAtiva === 'preferencias'"
-      (click)="alterarAba('preferencias')"
-    >
-      <i class="bi bi-sliders" aria-hidden="true"></i>
-      Preferências
+    <button type="button" class="tab-button" [class.active]="abaAtiva === 'preferencias'" (click)="alterarAba('preferencias')">
+      Alertas e parâmetros
     </button>
   </nav>
 
@@ -75,126 +34,48 @@
       <header class="card-header">
         <section>
           <h2>Usuários do sistema</h2>
-          <p>Gerencie os acessos e os perfis dos usuários.</p>
+          <p>Cadastre, edite, inative ou exclua usuários.</p>
         </section>
-
-        <form class="search-control" role="search">
-          <label for="buscar-usuario" class="visually-hidden"> Buscar usuário </label>
-
+        <form class="search-control" role="search" (submit)="$event.preventDefault()">
+          <label for="buscar-usuario" class="visually-hidden">Buscar usuário</label>
           <i class="bi bi-search" aria-hidden="true"></i>
-
-          <input
-            id="buscar-usuario"
-            name="buscarUsuario"
-            type="search"
-            placeholder="Buscar usuário..."
-            [(ngModel)]="termoBusca"
-          />
+          <input id="buscar-usuario" name="buscarUsuario" type="search" placeholder="Buscar usuário..." [(ngModel)]="termoBusca" />
         </form>
       </header>
 
       <section class="table-responsive">
         <table class="table settings-table">
           <thead>
-            <tr>
-              <th scope="col">Usuário</th>
-              <th scope="col">Perfil</th>
-              <th scope="col">Status</th>
-              <th scope="col" class="text-end">Ações</th>
-            </tr>
+            <tr><th>Usuário</th><th>Matrícula</th><th>Perfil</th><th>Status</th><th class="text-end">Ações</th></tr>
           </thead>
-
           <tbody>
             @for (usuario of usuariosFiltrados(); track usuario.id) {
               <tr>
                 <td>
                   <section class="user-cell">
-                    <span class="user-avatar" aria-hidden="true">
-                      {{ usuario.nome.charAt(0) }}
-                    </span>
-
-                    <span>
-                      <strong>{{ usuario.nome }}</strong>
-                      <small>{{ usuario.email }}</small>
-                    </span>
+                    <span class="user-avatar" aria-hidden="true">{{ usuario.iniciais }}</span>
+                    <span><strong>{{ usuario.nome }}</strong><small>{{ usuario.email }}</small></span>
                   </section>
                 </td>
-
-                <td>
-                  <span
-                    class="profile-badge"
-                    [class.admin-profile]="usuario.perfil === 'Administrador'"
-                    [class.rh-profile]="usuario.perfil === 'RH'"
-                    [class.safety-profile]="usuario.perfil === 'Técnico de Segurança'"
-                  >
-                    {{ usuario.perfil }}
-                  </span>
-                </td>
-
-                <td>
-                  <span
-                    class="status-badge"
-                    [class.active-status]="usuario.ativo"
-                    [class.inactive-status]="!usuario.ativo"
-                  >
-                    {{ usuario.ativo ? 'Ativo' : 'Inativo' }}
-                  </span>
-                </td>
-
+                <td>{{ usuario.matricula }}</td>
+                <td>{{ usuario.perfil }}</td>
+                <td><span class="status-badge" [class.active-status]="usuario.ativo" [class.inactive-status]="!usuario.ativo">
+                  {{ usuario.ativo ? 'Ativo' : 'Inativo' }}
+                </span></td>
                 <td class="text-end">
-                  <button
-                    type="button"
-                    class="action-button"
-                    aria-label="Visualizar usuário"
-                    title="Visualizar"
-                  >
-                    <i class="bi bi-eye" aria-hidden="true"></i>
-                  </button>
-
-                  <button
-                    type="button"
-                    class="action-button"
-                    aria-label="Editar usuário"
-                    title="Editar"
-                  >
+                  <button type="button" class="action-button" title="Editar usuário" aria-label="Editar usuário" (click)="abrirEdicaoUsuario(usuario)">
                     <i class="bi bi-pencil" aria-hidden="true"></i>
                   </button>
-
-                  <button
-                    type="button"
-                    class="action-button"
-                    aria-label="Redefinir senha"
-                    title="Redefinir senha"
-                  >
-                    <i class="bi bi-key" aria-hidden="true"></i>
+                  <button type="button" class="status-button" [attr.aria-label]="usuario.ativo ? 'Inativar usuário' : 'Ativar usuário'" (click)="alternarStatus(usuario)">
+                    <i class="bi" [class.bi-person-dash]="usuario.ativo" [class.bi-person-check]="!usuario.ativo" aria-hidden="true"></i>
                   </button>
-
-                  <button
-                    type="button"
-                    class="status-button"
-                    [attr.aria-label]="usuario.ativo ? 'Inativar usuário' : 'Ativar usuário'"
-                    [title]="usuario.ativo ? 'Inativar' : 'Ativar'"
-                    (click)="alternarStatus(usuario)"
-                  >
-                    <i
-                      class="bi"
-                      [class.bi-person-dash]="usuario.ativo"
-                      [class.bi-person-check]="!usuario.ativo"
-                      aria-hidden="true"
-                    ></i>
+                  <button type="button" class="action-button" title="Excluir usuário" aria-label="Excluir usuário" (click)="excluirUsuario(usuario)">
+                    <i class="bi bi-trash" aria-hidden="true"></i>
                   </button>
                 </td>
               </tr>
             } @empty {
-              <tr>
-                <td colspan="4">
-                  <section class="empty-state">
-                    <i class="bi bi-search" aria-hidden="true"></i>
-                    <strong>Nenhum usuário encontrado.</strong>
-                    <span>Tente buscar usando outro nome ou perfil.</span>
-                  </section>
-                </td>
-              </tr>
+              <tr><td colspan="5"><section class="empty-state">Nenhum usuário encontrado.</section></td></tr>
             }
           </tbody>
         </table>
@@ -202,284 +83,90 @@
     </article>
   }
 
-  @if (abaAtiva === 'perfis') {
-    <section class="profile-grid">
-      @for (perfil of perfis; track perfil.nome) {
-        <article class="profile-option">
-          <span class="option-icon">
-            @if (perfil.nome === 'Administrador') {
-              <i class="bi bi-shield-check" aria-hidden="true"></i>
-            } @else if (perfil.nome === 'RH') {
-              <i class="bi bi-people" aria-hidden="true"></i>
-            } @else {
-              <i class="bi bi-cone-striped" aria-hidden="true"></i>
-            }
-          </span>
-
-          <header>
-            <h2>{{ perfil.nome }}</h2>
-            <p>{{ perfil.descricao }}</p>
-          </header>
-
-          <section class="profile-permissions" aria-label="Permissões do perfil">
-            <span class="permission-count"> {{ perfil.permissoes.length }} permissões </span>
-
-            <ul>
-              @for (permissao of perfil.permissoes; track permissao) {
-                <li>
-                  <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-                  {{ permissao }}
-                </li>
-              }
-            </ul>
-          </section>
-
-          <button
-            type="button"
-            class="btn btn-outline-primary manage-permissions-button"
-            (click)="abrirPermissoes(perfil.nome)"
-          >
-            <i class="bi bi-shield-lock" aria-hidden="true"></i>
-            Gerenciar permissões
-          </button>
-        </article>
-      }
-    </section>
-  }
-
-  @if (abaAtiva === 'permissoes') {
-    <article class="settings-card">
-      <header class="card-header permissions-header">
-        <section>
-          <h2>Permissões por perfil</h2>
-
-          <p>Determine quais áreas cada perfil poderá visualizar ou editar.</p>
-        </section>
-
-        <section class="profile-select-control">
-          <label for="perfil-permissao" class="form-label"> Perfil selecionado </label>
-
-          <select
-            id="perfil-permissao"
-            name="perfilPermissao"
-            class="form-select"
-            [(ngModel)]="perfilSelecionado"
-          >
-            @for (perfil of perfis; track perfil.nome) {
-              <option [value]="perfil.nome">
-                {{ perfil.nome }}
-              </option>
-            }
-          </select>
-        </section>
-      </header>
-
-      <section class="selected-profile-summary">
-        <span class="selected-profile-icon">
-          <i class="bi bi-person-badge" aria-hidden="true"></i>
-        </span>
-
-        <section>
-          <strong>{{ perfilSelecionado }}</strong>
-          <span>
-            {{ perfilAtual()?.descricao }}
-          </span>
-        </section>
-      </section>
-
-      <section class="permission-list">
-        <article class="permission-item">
-          <section>
-            <strong>Dashboard</strong>
-            <span>Visualizar indicadores e movimentações.</span>
-          </section>
-
-          <label class="form-check form-switch">
-            <input
-              class="form-check-input"
-              type="checkbox"
-              [checked]="perfilPossuiPermissao('Dashboard')"
-              (change)="alternarPermissao('Dashboard')"
-              aria-label="Permitir acesso ao Dashboard"
-            />
-          </label>
-        </article>
-
-        <article class="permission-item">
-          <section>
-            <strong>Colaboradores</strong>
-            <span>Visualizar e gerenciar colaboradores.</span>
-          </section>
-
-          <label class="form-check form-switch">
-            <input
-              class="form-check-input"
-              type="checkbox"
-              [checked]="perfilPossuiPermissao('Colaboradores')"
-              (change)="alternarPermissao('Colaboradores')"
-              aria-label="Permitir acesso aos colaboradores"
-            />
-          </label>
-        </article>
-
-        <article class="permission-item">
-          <section>
-            <strong>Gestão de EPIs</strong>
-            <span>Registrar entregas, devoluções e trocas.</span>
-          </section>
-
-          <label class="form-check form-switch">
-            <input
-              class="form-check-input"
-              type="checkbox"
-              [checked]="perfilPossuiPermissao('Gestão de EPIs')"
-              (change)="alternarPermissao('Gestão de EPIs')"
-              aria-label="Permitir acesso à Gestão de EPIs"
-            />
-          </label>
-        </article>
-
-        <article class="permission-item">
-          <section>
-            <strong>Estoque</strong>
-            <span> Visualizar quantidades, movimentações e alertas de estoque. </span>
-          </section>
-
-          <label class="form-check form-switch">
-            <input
-              class="form-check-input"
-              type="checkbox"
-              [checked]="perfilPossuiPermissao('Estoque')"
-              (change)="alternarPermissao('Estoque')"
-              aria-label="Permitir acesso ao Estoque"
-            />
-          </label>
-        </article>
-
-        <article class="permission-item">
-          <section>
-            <strong>Treinamentos</strong>
-            <span> Visualizar e acompanhar treinamentos e participantes. </span>
-          </section>
-
-          <label class="form-check form-switch">
-            <input
-              class="form-check-input"
-              type="checkbox"
-              [checked]="perfilPossuiPermissao('Treinamentos')"
-              (change)="alternarPermissao('Treinamentos')"
-              aria-label="Permitir acesso aos Treinamentos"
-            />
-          </label>
-        </article>
-
-        <article class="permission-item">
-          <section>
-            <strong>Relatórios</strong>
-            <span>Visualizar e exportar relatórios do sistema.</span>
-          </section>
-
-          <label class="form-check form-switch">
-            <input
-              class="form-check-input"
-              type="checkbox"
-              [checked]="perfilPossuiPermissao('Relatórios')"
-              (change)="alternarPermissao('Relatórios')"
-              aria-label="Permitir acesso aos Relatórios"
-            />
-          </label>
-        </article>
-
-        <article class="permission-item">
-          <section>
-            <strong>Configurações</strong>
-            <span>Gerenciar usuários, perfis e permissões.</span>
-          </section>
-
-          <label class="form-check form-switch">
-            <input
-              class="form-check-input"
-              type="checkbox"
-              [checked]="perfilPossuiPermissao('Configurações')"
-              (change)="alternarPermissao('Configurações')"
-              aria-label="Permitir acesso às configurações"
-            />
-          </label>
-        </article>
-      </section>
-    </article>
-  }
-
   @if (abaAtiva === 'preferencias') {
     <article class="settings-card">
       <header class="card-header">
-        <section>
-          <h2>Alertas e preferências</h2>
-          <p>Escolha quais alertas serão exibidos pelo sistema.</p>
-        </section>
+        <section><h2>Alertas do sistema</h2><p>Essas preferências são persistidas e usadas pelo painel de notificações.</p></section>
       </header>
-
-      <form (ngSubmit)="salvarPreferencias()">
-        <section class="preference-list">
-          <article class="preference-item">
-            <section>
-              <strong>Alerta de estoque baixo</strong>
-              <span>Avisar quando um EPI estiver abaixo do mínimo.</span>
-            </section>
-
-            <label class="form-check form-switch">
-              <input
-                class="form-check-input"
-                type="checkbox"
-                name="notificacaoEstoque"
-                [(ngModel)]="notificacaoEstoque"
-                aria-label="Ativar alerta de estoque baixo"
-              />
-            </label>
-          </article>
-
-          <article class="preference-item">
-            <section>
-              <strong>Alerta de validade</strong>
-              <span>Avisar sobre EPIs próximos ao vencimento.</span>
-            </section>
-
-            <label class="form-check form-switch">
-              <input
-                class="form-check-input"
-                type="checkbox"
-                name="notificacaoValidade"
-                [(ngModel)]="notificacaoValidade"
-                aria-label="Ativar alerta de validade"
-              />
-            </label>
-          </article>
-
-          <article class="preference-item">
-            <section>
-              <strong>Alerta de treinamento</strong>
-              <span>Avisar sobre treinamentos pendentes ou vencidos.</span>
-            </section>
-
-            <label class="form-check form-switch">
-              <input
-                class="form-check-input"
-                type="checkbox"
-                name="notificacaoTreinamento"
-                [(ngModel)]="notificacaoTreinamento"
-                aria-label="Ativar alerta de treinamento"
-              />
-            </label>
-          </article>
-        </section>
-
-        <footer class="card-actions">
-          <button type="submit" class="btn btn-primary save-button">
-            <i class="bi bi-check-lg" aria-hidden="true"></i>
-            Salvar
-          </button>
-        </footer>
-      </form>
+      @if (carregandoConfiguracao) {
+        <p class="p-4 mb-0">Carregando configurações...</p>
+      } @else {
+        <form (ngSubmit)="salvarPreferencias()">
+          <section class="preference-list">
+            <article class="preference-item">
+              <section><strong>Alerta de estoque crítico</strong><span>Notificar quando o saldo atingir o estoque mínimo.</span></section>
+              <label class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" name="alertaEstoqueAtivo" [(ngModel)]="configuracao.alertaEstoqueAtivo" />
+              </label>
+            </article>
+            <article class="preference-item">
+              <section><strong>Alerta de validade de CA</strong><span>Notificar sobre certificados de aprovação próximos do vencimento.</span></section>
+              <label class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" name="alertaValidadeCaAtivo" [(ngModel)]="configuracao.alertaValidadeCaAtivo" />
+              </label>
+            </article>
+            <article class="preference-item">
+              <section><strong>Alerta de treinamentos</strong><span>Notificar sobre treinamentos vencidos ou próximos do vencimento.</span></section>
+              <label class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" name="alertaTreinamentoAtivo" [(ngModel)]="configuracao.alertaTreinamentoAtivo" />
+              </label>
+            </article>
+            <article class="preference-item">
+              <section><strong>Antecedência para validade</strong><span>Quantidade de dias antes do vencimento para mostrar o alerta.</span></section>
+              <label class="days-field">
+                <span class="visually-hidden">Dias de antecedência</span>
+                <input class="form-control" type="number" min="1" max="365" name="diasAvisoValidadeCa" [(ngModel)]="configuracao.diasAvisoValidadeCa" required />
+                <span>dias</span>
+              </label>
+            </article>
+          </section>
+          <footer class="card-actions">
+            <button type="submit" class="btn btn-primary save-button" [disabled]="salvandoPreferencias || carregandoConfiguracao">
+              Salvar parâmetros
+            </button>
+          </footer>
+        </form>
+      }
     </article>
   }
 </section>
+
+@if (modalUsuarioAberto) {
+  <div class="modal-backdrop-custom" (click)="fecharModalUsuario()"></div>
+  <div class="modal-custom" role="dialog" aria-modal="true" aria-label="Formulário de usuário">
+    <header class="modal-custom-header">
+      <h2>{{ usuarioEditado ? 'Editar usuário' : 'Novo usuário' }}</h2>
+      <button type="button" class="btn-icon" aria-label="Fechar" (click)="fecharModalUsuario()">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </header>
+    <form class="modal-custom-body" (ngSubmit)="salvarUsuario()">
+      <div class="form-grid">
+        <label class="form-field">Nome completo *
+          <input class="form-control" type="text" name="nome" maxlength="120" [(ngModel)]="formularioUsuario.nome" required />
+        </label>
+        <label class="form-field">E-mail *
+          <input class="form-control" type="email" name="email" maxlength="150" [(ngModel)]="formularioUsuario.email" required />
+        </label>
+        <label class="form-field">Matrícula *
+          <input class="form-control" type="text" name="matricula" pattern="[0-9]{4,10}" [(ngModel)]="formularioUsuario.matricula" required />
+        </label>
+        <label class="form-field">Perfil *
+          <select class="form-select" name="perfil" [(ngModel)]="formularioUsuario.perfil" required>
+            <option value="Administrador">Administrador</option>
+            <option value="RH">RH</option>
+            <option value="Técnico de Segurança">Técnico de Segurança</option>
+          </select>
+        </label>
+        <label class="form-field">Senha {{ usuarioEditado ? '(opcional)' : '*' }}
+          <input class="form-control" type="password" name="senha" minlength="6" [(ngModel)]="formularioUsuario.senha" [required]="!usuarioEditado" autocomplete="new-password" />
+        </label>
+      </div>
+      @if (mensagemErro) { <div class="alert alert-danger mt-3" role="alert">{{ mensagemErro }}</div> }
+      <footer class="modal-custom-footer">
+        <button type="button" class="btn btn-outline-primary" (click)="fecharModalUsuario()">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="salvandoUsuario">Salvar usuário</button>
+      </footer>
+    </form>
+  </div>
+}

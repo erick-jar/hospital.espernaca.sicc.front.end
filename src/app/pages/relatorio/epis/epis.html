@@ -1,0 +1,44 @@
+<section class="report-panel">
+  <div class="report-toolbar">
+    <label class="filter-field">
+      <span>Buscar EPI ou CA</span>
+      <input class="form-control" type="search" [(ngModel)]="termoBusca" placeholder="Nome, código, CA..." />
+    </label>
+    <label class="filter-field">
+      <span>Validade do CA</span>
+      <select class="form-select" [(ngModel)]="filtroValidade">
+        <option value="TODOS">Todos</option>
+        <option value="VENCIDOS">Vencidos</option>
+        <option value="A_VENCER">Vencem em até 30 dias</option>
+        <option value="VALIDOS">Válidos por mais de 30 dias</option>
+      </select>
+    </label>
+    <button class="btn btn-primary export-button" type="button" (click)="exportarCsv()" [disabled]="episFiltrados.length === 0">
+      Exportar CSV
+    </button>
+  </div>
+
+  @if (erroLista) { <div class="alert alert-danger" role="alert">{{ erroLista }}</div> }
+  @if (erroExportacao) { <div class="alert alert-danger" role="alert">{{ erroExportacao }}</div> }
+
+  <div class="table-card">
+    @if (episFiltrados.length === 0) {
+      <p class="empty-state">Nenhum EPI corresponde aos filtros.</p>
+    } @else {
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead><tr><th>Código</th><th>EPI</th><th>CA</th><th>Validade do CA</th><th>Fabricante</th><th>Categoria</th><th>Unidade</th></tr></thead>
+          <tbody>
+            @for (epi of episFiltrados; track epi.id) {
+              <tr>
+                <td>{{ epi.codigo }}</td><td>{{ epi.nome }}</td><td>{{ epi.ca }}</td>
+                <td>{{ epi.validade | date: 'dd/MM/yyyy' }}</td><td>{{ epi.fabricante }}</td>
+                <td>{{ epi.categoria }}</td><td>{{ epi.unidadeMedida || 'UNIDADE' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</section>

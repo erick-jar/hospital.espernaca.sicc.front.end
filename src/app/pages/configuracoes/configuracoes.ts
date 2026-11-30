@@ -2,27 +2,15 @@ import { ChangeDetectorRef, Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 import { mensagemDeErro } from '../../shared/api';
-import { UsuarioService } from '../../shared/services/usuario';
+import { ConfiguracaoSistema } from '../../shared/models/configuracao-sistema.model';
+import { ConfiguracaoSistemaService } from '../../shared/services/configuracao-sistema';
+import {
+  UsuarioRequest,
+  UsuarioService,
+  UsuarioSistema
+} from '../../shared/services/usuario';
 
-type AbaConfiguracao =
-  | 'usuarios'
-  | 'perfis'
-  | 'permissoes'
-  | 'preferencias';
-
-interface Usuario {
-  id: number;
-  nome: string;
-  email: string;
-  perfil: string;
-  ativo: boolean;
-}
-
-interface Perfil {
-  nome: string;
-  descricao: string;
-  permissoes: string[];
-}
+type AbaConfiguracao = 'usuarios' | 'preferencias';
 
 @Component({
   selector: 'app-configuracoes',
@@ -32,62 +20,41 @@ interface Perfil {
 })
 export class Configuracoes {
   abaAtiva: AbaConfiguracao = 'usuarios';
-
-  perfilSelecionado = 'Administrador';
-
   termoBusca = '';
-
   mensagemSucesso = '';
-
   mensagemErro = '';
-
-  // Usuários vindos do back end (GET /api/usuarios)
-  usuarios: Usuario[] = [];
-
-  perfis: Perfil[] = [
-    {
-      nome: 'Administrador',
-      descricao: 'Acesso completo ao sistema e às configurações.',
-      permissoes: [
-        'Dashboard',
-        'Colaboradores',
-        'Gestão de EPIs',
-        'Estoque',
-        'Treinamentos',
-        'Relatórios',
-        'Configurações'
-      ]
-    },
-    {
-      nome: 'RH',
-      descricao: 'Gerencia colaboradores e consultas administrativas.',
-      permissoes: [
-        'Dashboard',
-        'Colaboradores'
-      ]
-    },
-    {
-      nome: 'Técnico de Segurança',
-      descricao: 'Responsável pelos EPIs, estoque e treinamentos.',
-      permissoes: [
-        'Dashboard',
-        'Gestão de EPIs',
-        'Estoque',
-        'Treinamentos',
-        'Relatórios'
-      ]
-    }
-  ];
-
-  notificacaoEstoque = true;
-  notificacaoValidade = true;
-  notificacaoTreinamento = false;
+  usuarios: UsuarioSistema[] = [];
+  usuarioEditado: UsuarioSistema | null = null;
+  modalUsuarioAberto = false;
+  salvandoUsuario = false;
+  salvandoPreferencias = false;
+  formularioUsuario: UsuarioRequest = this.usuarioVazio();
+  configuracao: ConfiguracaoSistema = {
+    diasAvisoValidadeCa: 30,
+    alertaEstoqueAtivo: true,
+    alertaValidadeCaAtivo: true,
+    alertaTreinamentoAtivo: true
+  };
+  carregandoConfiguracao = false;
 
   constructor(
-    private usuarioService: UsuarioService,
-    private changeDetector: ChangeDetectorRef
+    private readonly usuarioService: UsuarioService,
+    private readonly configuracaoService: ConfiguracaoSistemaService,
+    private readonly changeDetector: ChangeDetectorRef
   ) {
     this.carregarUsuarios();
+    this.carregarConfiguracao();
+  }
+
+  private usuarioVazio(): UsuarioRequest {
+    return {
+      nome: '',
+      email: '',
+      matricula: '',
+      perfil: 'RH',
+      senha: '',
+      ativo: true
+    };
   }
 
   private carregarUsuarios(): void {
@@ -103,55 +70,31 @@ export class Configuracoes {
     });
   }
 
+  private carregarConfiguracao(): void {
+    this.carregandoConfiguracao = true;
+    this.configuracaoService.obter().subscribe({
+      next: (dados) => {
+        this.configuracao = dados;
+        this.carregandoConfiguracao = false;
+        this.changeDetector.markForCheck();
+      },
+      error: (erro) => {
+        this.carregandoConfiguracao = false;
+        this.mensagemErro = mensagemDeErro(erro);
+        this.changeDetector.markForCheck();
+      }
+    });
+  }
+
   alterarAba(aba: AbaConfiguracao): void {
     this.abaAtiva = aba;
     this.mensagemSucesso = '';
+    this.mensagemErro = '';
   }
 
-  abrirPermissoes(nomePerfil: string): void {
-    this.perfilSelecionado = nomePerfil;
-    this.abaAtiva = 'permissoes';
-    this.mensagemSucesso = '';
-  }
-
-  perfilAtual(): Perfil | undefined {
-    return this.perfis.find(
-      (perfil) => perfil.nome === this.perfilSelecionado
-    );
-  }
-
-  perfilPossuiPermissao(nomePermissao: string): boolean {
-    return (
-      this.perfilAtual()?.permissoes.includes(nomePermissao) ?? false
-    );
-  }
-
-  alternarPermissao(nomePermissao: string): void {
-    const perfil = this.perfilAtual();
-
-    if (!perfil) {
-      return;
-    }
-
-    const indice = perfil.permissoes.indexOf(nomePermissao);
-
-    if (indice >= 0) {
-      perfil.permissoes.splice(indice, 1);
-    } else {
-      perfil.permissoes.push(nomePermissao);
-    }
-
-    this.mensagemSucesso =
-      `Permissões do perfil ${perfil.nome} atualizadas.`;
-  }
-
-  usuariosFiltrados(): Usuario[] {
+  usuariosFiltrados(): UsuarioSistema[] {
     const busca = this.termoBusca.trim().toLowerCase();
-
-    if (!busca) {
-      return this.usuarios;
-    }
-
+    if (!busca) return this.usuarios;
     return this.usuarios.filter((usuario) =>
       usuario.nome.toLowerCase().includes(busca) ||
       usuario.email.toLowerCase().includes(busca) ||
@@ -159,19 +102,76 @@ export class Configuracoes {
     );
   }
 
-  alternarStatus(usuario: Usuario): void {
+  abrirNovoUsuario(): void {
+    this.usuarioEditado = null;
+    this.formularioUsuario = this.usuarioVazio();
+    this.modalUsuarioAberto = true;
+    this.mensagemErro = '';
+  }
+
+  abrirEdicaoUsuario(usuario: UsuarioSistema): void {
+    this.usuarioEditado = usuario;
+    this.formularioUsuario = {
+      nome: usuario.nome,
+      email: usuario.email,
+      matricula: usuario.matricula,
+      perfil: usuario.perfil,
+      senha: '',
+      ativo: usuario.ativo
+    };
+    this.modalUsuarioAberto = true;
+    this.mensagemErro = '';
+  }
+
+  fecharModalUsuario(): void {
+    this.modalUsuarioAberto = false;
+  }
+
+  salvarUsuario(): void {
+    const dados: UsuarioRequest = {
+      ...this.formularioUsuario,
+      nome: this.formularioUsuario.nome.trim(),
+      email: this.formularioUsuario.email.trim(),
+      matricula: this.formularioUsuario.matricula.trim(),
+      senha: this.formularioUsuario.senha?.trim() || undefined
+    };
+    if (!dados.nome || !dados.email || !dados.matricula ||
+        (!this.usuarioEditado && !dados.senha)) {
+      this.mensagemErro = 'Preencha os campos obrigatórios; a senha é obrigatória para novos usuários.';
+      return;
+    }
+    if (this.salvandoUsuario) return;
+
+    const requisicao = this.usuarioEditado
+      ? this.usuarioService.atualizar(this.usuarioEditado.id, dados)
+      : this.usuarioService.criar(dados);
+    this.salvandoUsuario = true;
+    this.mensagemErro = '';
+    requisicao.subscribe({
+      next: () => {
+        this.salvandoUsuario = false;
+        this.modalUsuarioAberto = false;
+        this.mensagemSucesso = 'Usuário salvo com sucesso.';
+        this.carregarUsuarios();
+        this.changeDetector.markForCheck();
+      },
+      error: (erro) => {
+        this.salvandoUsuario = false;
+        this.mensagemErro = mensagemDeErro(erro);
+        this.changeDetector.markForCheck();
+      }
+    });
+  }
+
+  alternarStatus(usuario: UsuarioSistema): void {
     this.mensagemSucesso = '';
     this.mensagemErro = '';
-
-    // O back end grava a mudança e aplica as regras (ex.: não inativar o próprio usuário)
     this.usuarioService.alterarStatus(usuario.id, !usuario.ativo).subscribe({
       next: (atualizado) => {
         usuario.ativo = atualizado.ativo;
-
         this.mensagemSucesso = usuario.ativo
           ? 'Usuário ativado com sucesso.'
           : 'Usuário inativado com sucesso.';
-
         this.changeDetector.markForCheck();
       },
       error: (erro) => {
@@ -181,7 +181,37 @@ export class Configuracoes {
     });
   }
 
+  excluirUsuario(usuario: UsuarioSistema): void {
+    if (!confirm(`Excluir o usuário "${usuario.nome}"?`)) return;
+    this.mensagemErro = '';
+    this.usuarioService.excluir(usuario.id).subscribe({
+      next: () => {
+        this.mensagemSucesso = 'Usuário excluído com sucesso.';
+        this.carregarUsuarios();
+      },
+      error: (erro) => {
+        this.mensagemErro = mensagemDeErro(erro);
+        this.changeDetector.markForCheck();
+      }
+    });
+  }
+
   salvarPreferencias(): void {
-    this.mensagemSucesso = 'Preferências salvas com sucesso.';
+    if (this.salvandoPreferencias) return;
+    this.salvandoPreferencias = true;
+    this.mensagemErro = '';
+    this.configuracaoService.atualizar(this.configuracao).subscribe({
+      next: (dados) => {
+        this.configuracao = dados;
+        this.salvandoPreferencias = false;
+        this.mensagemSucesso = 'Preferências salvas com sucesso.';
+        this.changeDetector.markForCheck();
+      },
+      error: (erro) => {
+        this.salvandoPreferencias = false;
+        this.mensagemErro = mensagemDeErro(erro);
+        this.changeDetector.markForCheck();
+      }
+    });
   }
 }

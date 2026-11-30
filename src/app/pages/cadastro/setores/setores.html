@@ -1,0 +1,89 @@
+<div class="toolbar">
+  <div class="busca">
+    <i class="bi bi-search" aria-hidden="true"></i>
+    <input
+      type="text"
+      class="form-control"
+      placeholder="Buscar setor"
+      [(ngModel)]="termoBusca"
+      aria-label="Buscar setor"
+    />
+  </div>
+
+  @if (!somenteLeitura) {
+    <button type="button" class="btn btn-primary" (click)="abrirNovo()">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      Novo setor
+    </button>
+  }
+</div>
+
+@if (erroLista) { <div class="alert alert-danger" role="alert">{{ erroLista }}</div> }
+
+<div class="table-card">
+  @if (setoresFiltrados.length === 0) {
+    <p class="empty-state">Nenhum setor encontrado.</p>
+  } @else {
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr><th>Setor</th>@if (!somenteLeitura) { <th class="text-end">Ações</th> }</tr>
+        </thead>
+        <tbody>
+          @for (setor of setoresFiltrados; track setor.id) {
+            <tr>
+              <td>{{ setor.nome }}</td>
+              @if (!somenteLeitura) {
+                <td class="text-end">
+                  <button class="btn-icon" type="button" title="Editar" aria-label="Editar setor" (click)="editar(setor)">
+                    <i class="bi bi-pencil-fill" aria-hidden="true"></i>
+                  </button>
+                  <button class="btn-icon btn-icon-danger" type="button" title="Excluir" aria-label="Excluir setor" (click)="excluir(setor)">
+                    <i class="bi bi-trash-fill" aria-hidden="true"></i>
+                  </button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+@if (modalAberto && !somenteLeitura) {
+  <div class="modal-backdrop-custom" (click)="cancelarEdicao()"></div>
+  <div class="modal-custom" role="dialog" aria-modal="true" aria-label="Formulário de setor">
+    <header class="modal-custom-header">
+      <h2>{{ setorEmEdicao ? 'Editar setor' : 'Novo setor' }}</h2>
+      <button type="button" class="btn-icon" aria-label="Fechar" (click)="cancelarEdicao()">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <form class="modal-custom-body" (ngSubmit)="salvar()">
+      <div class="form-field">
+        <label class="form-label" for="nome-setor">Nome do setor *</label>
+        <input
+          id="nome-setor"
+          class="form-control"
+          type="text"
+          name="nomeSetor"
+          maxlength="80"
+          [(ngModel)]="nome"
+          required
+        />
+      </div>
+      @if (mensagemErro) {
+        <div class="alert alert-danger mt-3 mb-0" role="alert">{{ mensagemErro }}</div>
+      }
+      <footer class="modal-custom-footer">
+        <button class="btn btn-outline-primary" type="button" (click)="cancelarEdicao()">Cancelar</button>
+        <button class="btn btn-primary" type="submit" [disabled]="salvando">
+          <i class="bi bi-check-lg" aria-hidden="true"></i>
+          Salvar
+        </button>
+      </footer>
+    </form>
+  </div>
+}

@@ -1,16 +1,21 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, Input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { mensagemDeErro } from '../../../shared/api';
 import { Funcao } from '../../../shared/models/funcao.model';
 import { FuncaoService } from '../../../shared/services/funcao';
+import { Setor } from '../../../shared/models/setor.model';
+import { SetorService } from '../../../shared/services/setor';
 
 interface FormularioFuncao {
   nome: string;
   descricao: string;
   setor: string;
   episObrigatoriosTexto: string;
+  treinamentosObrigatoriosTexto: string;
+  grauRisco: string;
   status: 'Ativo' | 'Inativo';
 }
 
@@ -21,7 +26,10 @@ interface FormularioFuncao {
   styleUrl: './funcoes.css'
 })
 export class Funcoes {
+  @Input() somenteLeitura = false;
+
   funcoes: Funcao[] = [];
+  setores: Setor[] = [];
   termoBusca = '';
 
   modalAberto = false;
@@ -37,14 +45,38 @@ export class Funcoes {
 
   // Mensagens devolvidas pelo back end (regras de negócio, campos obrigatórios, falta de permissão...)
   erroLista = '';
+  erroSetores = '';
   mensagemErro = '';
   erroExclusao = '';
 
   constructor(
     private funcaoService: FuncaoService,
+    private setorService: SetorService,
+    private destroyRef: DestroyRef,
     private changeDetector: ChangeDetectorRef
   ) {
     this.carregar();
+    this.carregarSetores();
+  }
+
+  private carregarSetores(): void {
+    this.setorService.setores$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((setores) => {
+        this.setores = setores;
+        this.changeDetector.markForCheck();
+      });
+
+    this.setorService.listar().subscribe({
+      next: () => {
+        this.erroSetores = '';
+        this.changeDetector.markForCheck();
+      },
+      error: (erro) => {
+        this.erroSetores = mensagemDeErro(erro);
+        this.changeDetector.markForCheck();
+      }
+    });
   }
 
   private carregar(): void {
@@ -67,6 +99,8 @@ export class Funcoes {
       descricao: '',
       setor: '',
       episObrigatoriosTexto: '',
+      treinamentosObrigatoriosTexto: '',
+      grauRisco: 'MEDIO',
       status: 'Ativo'
     };
   }
@@ -85,6 +119,7 @@ export class Funcoes {
   }
 
   abrirNovo(): void {
+    if (this.somenteLeitura) return;
     this.modoEdicao = false;
     this.funcaoEmEdicaoId = null;
     this.formulario = this.formularioVazio();
@@ -94,13 +129,16 @@ export class Funcoes {
   }
 
   abrirEdicao(funcao: Funcao): void {
+    if (this.somenteLeitura) return;
     this.modoEdicao = true;
     this.funcaoEmEdicaoId = funcao.id;
     this.formulario = {
       nome: funcao.nome,
       descricao: funcao.descricao ?? '',
-      setor: funcao.setor,
+      setor: this.setores.some((setor) => setor.nome === funcao.setor) ? funcao.setor : '',
       episObrigatoriosTexto: (funcao.episObrigatorios ?? []).join(', '),
+      treinamentosObrigatoriosTexto: (funcao.treinamentosObrigatorios ?? []).join(', '),
+      grauRisco: funcao.grauRisco ?? 'MEDIO',
       status: funcao.status
     };
     this.tentouSalvar = false;
@@ -117,6 +155,7 @@ export class Funcoes {
   }
 
   salvar(): void {
+    if (this.somenteLeitura) return;
     this.tentouSalvar = true;
     this.mensagemErro = '';
 
@@ -137,6 +176,11 @@ export class Funcoes {
         .split(',')
         .map((item) => item.trim())
         .filter((item) => item.length > 0),
+      treinamentosObrigatorios: this.formulario.treinamentosObrigatoriosTexto
+        .split(',')
+        .map((item) => item.trim())
+        .filter((item) => item.length > 0),
+      grauRisco: this.formulario.grauRisco,
       status: this.formulario.status
     };
 
@@ -164,6 +208,7 @@ export class Funcoes {
   }
 
   confirmarExclusao(funcao: Funcao): void {
+    if (this.somenteLeitura) return;
     this.erroExclusao = '';
     this.funcaoParaExcluir = funcao;
   }
@@ -173,6 +218,7 @@ export class Funcoes {
   }
 
   excluir(): void {
+    if (this.somenteLeitura) return;
     if (!this.funcaoParaExcluir) {
       return;
     }

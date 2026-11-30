@@ -1,0 +1,53 @@
+<section class="report-panel">
+  <div class="report-toolbar">
+    <label class="filter-field">
+      <span>Colaborador, matrícula ou EPI</span>
+      <input class="form-control" type="search" [(ngModel)]="termoBusca" placeholder="Buscar..." />
+    </label>
+    <label class="filter-field">
+      <span>De</span>
+      <input class="form-control" type="date" [(ngModel)]="dataInicio" />
+    </label>
+    <label class="filter-field">
+      <span>Até</span>
+      <input class="form-control" type="date" [(ngModel)]="dataFim" />
+    </label>
+    <button class="btn btn-primary export-button" type="button" (click)="exportarCsv()" [disabled]="movimentacoesFiltradas.length === 0">
+      Exportar CSV
+    </button>
+  </div>
+  @if (erroLista) { <div class="alert alert-danger" role="alert">{{ erroLista }}</div> }
+  @if (erroExportacao) { <div class="alert alert-danger" role="alert">{{ erroExportacao }}</div> }
+  <div class="table-card">
+    @if (movimentacoesFiltradas.length === 0) {
+      <p class="empty-state">Nenhuma movimentação corresponde aos filtros.</p>
+    } @else {
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>Data</th><th>Matrícula</th><th>Colaborador</th><th>Setor</th><th>Tipo</th>
+              <th>EPI</th><th>Qtd.</th><th>Próxima troca</th><th>Motivo</th><th>Termo</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of movimentacoesFiltradas; track item.id) {
+              <tr>
+                <td>{{ item.data | date: 'dd/MM/yyyy' }}</td>
+                <td>{{ item.matricula }}</td>
+                <td>{{ item.funcionario }}</td>
+                <td>{{ item.setor }}</td>
+                <td>{{ item.tipo }}</td>
+                <td>{{ item.epi }}</td>
+                <td>{{ item.quantidade }}</td>
+                <td>{{ item.dataPrevistaTroca ? (item.dataPrevistaTroca | date: 'dd/MM/yyyy') : '—' }}</td>
+                <td>{{ item.motivo || '—' }}</td>
+                <td>{{ item.termoAssinado ? 'Sim' : 'Não' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</section>

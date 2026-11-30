@@ -6,6 +6,11 @@ import { API_URL } from '../api';
 
 export type TipoMovimentacaoEpi = 'Entrega' | 'Devolução' | 'Troca';
 export type StatusMovimentacaoEpi = 'Concluído' | 'Pendente';
+export type MotivoMovimentacaoEpi =
+  | 'PRIMEIRA_ENTREGA'
+  | 'DESGASTE_NATURAL'
+  | 'DANO_ACIDENTAL'
+  | 'PERDA';
 
 export interface MovimentacaoEpi {
   id: number;
@@ -17,6 +22,9 @@ export interface MovimentacaoEpi {
   epi: string;
   quantidade: number;
   data: string;
+  dataPrevistaTroca?: string | null;
+  motivo?: MotivoMovimentacaoEpi | null;
+  termoAssinado?: boolean;
   status: StatusMovimentacaoEpi;
   observacoes: string | null;
   registradoPor: string | null;
@@ -28,6 +36,8 @@ export interface NovaMovimentacaoEpi {
   epiId: number;
   quantidade: number;
   data: string;
+  motivo?: MotivoMovimentacaoEpi;
+  termoAssinado?: boolean;
   status: StatusMovimentacaoEpi;
   observacoes: string;
 }

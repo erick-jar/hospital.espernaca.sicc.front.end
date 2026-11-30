@@ -75,7 +75,7 @@
 .search-input {
   width: 100%;
   height: 44px;
-  padding: 0 16px 0 44px;
+  padding: 0 48px 0 44px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   outline: none;
@@ -94,6 +94,68 @@
 .search-input:focus {
   border-color: var(--secondary);
   box-shadow: 0 0 0 4px rgba(6, 134, 212, 0.1);
+}
+
+.search-submit {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 9px;
+  color: var(--primary);
+  background: transparent;
+}
+
+.search-submit:hover,
+.global-search-close:hover {
+  color: var(--secondary);
+  background: var(--surface-soft);
+}
+
+.global-search-panel {
+  left: 0;
+  right: auto;
+  width: min(520px, calc(100vw - 24px));
+}
+
+.global-search-panel .notification-list {
+  max-height: 410px;
+}
+
+.global-search-result {
+  width: 100%;
+  border-bottom: 1px solid #edf1f5;
+  background: var(--surface);
+}
+
+.global-search-result:hover {
+  background: var(--surface-soft);
+}
+
+.global-search-category {
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.global-search-message,
+.global-search-error {
+  margin: 0;
+  padding: 14px 15px;
+  font-size: 12px;
+}
+
+.global-search-message {
+  color: var(--text-soft);
+}
+
+.global-search-error {
+  color: var(--danger);
 }
 
 .notification-button {
@@ -117,6 +179,125 @@
 .notification-button:hover {
   color: var(--secondary);
   background-color: var(--surface-soft);
+}
+
+.notification-wrapper {
+  position: relative;
+}
+
+.notification-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 1100;
+  width: min(390px, calc(100vw - 28px));
+  max-height: min(560px, calc(100vh - 100px));
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+.notification-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.notification-panel-header strong {
+  color: var(--text);
+  font-size: 14px;
+}
+
+.notification-mark-all,
+.notification-read {
+  border: 0;
+  color: var(--secondary);
+  background: transparent;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.notification-mark-all:disabled {
+  color: var(--text-soft);
+  cursor: default;
+}
+
+.notification-list {
+  max-height: 450px;
+  overflow-y: auto;
+}
+
+.notification-item {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #edf1f5;
+}
+
+.notification-item.unread {
+  background: var(--surface-soft);
+}
+
+.notification-content {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: 13px 15px;
+  border: 0;
+  color: var(--text);
+  background: transparent;
+  text-align: left;
+}
+
+.notification-content > i {
+  margin-top: 2px;
+  color: var(--secondary);
+}
+
+.notification-content > span {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.notification-content strong {
+  font-size: 12px;
+}
+
+.notification-content small,
+.notification-content time {
+  color: var(--text-soft);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.notification-read {
+  margin: 0 10px;
+  padding: 7px;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.notification-read:hover {
+  background: var(--surface);
+}
+
+.notification-empty,
+.notification-error {
+  margin: 0;
+  padding: 18px;
+  color: var(--text-soft);
+  font-size: 12px;
+}
+
+.notification-error {
+  color: var(--danger);
 }
 
 .notification-badge {
@@ -211,7 +392,8 @@
 
 .menu-button:focus-visible,
 .notification-button:focus-visible,
-.profile-button:focus-visible {
+.profile-button:focus-visible,
+.search-submit:focus-visible {
   outline: 3px solid rgba(6, 134, 212, 0.18);
   outline-offset: 2px;
 }
@@ -333,11 +515,27 @@
 
 @media (max-width: 767px) {
   .search-form {
-    display: none;
+    display: block;
+    width: 100%;
+    min-width: 0;
   }
 
   .topbar-actions {
     margin-left: auto;
+  }
+
+  .search-input {
+    height: 40px;
+    padding-left: 37px;
+  }
+
+  .search-icon {
+    left: 12px;
+  }
+
+  .search-submit {
+    top: 3px;
+    right: 3px;
   }
 }
 

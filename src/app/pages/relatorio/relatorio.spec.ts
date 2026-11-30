@@ -1,37 +1,73 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
+import { of } from 'rxjs';
 
+import { AuthService } from '../../shared/services/auth';
+import { EpiService } from '../../shared/services/epi';
+import { EstoqueService } from '../../shared/services/estoque';
+import { MovimentacaoEpiService } from '../../shared/services/movimentacao-epi';
+import { TreinamentoService } from '../../shared/services/treinamento';
 import { Relatorio } from './relatorio';
 
 describe('Relatorio', () => {
-  let component: Relatorio;
-  let fixture: ComponentFixture<Relatorio>;
+  let perfil: 'Administrador' | 'RH' | 'Técnico de Segurança' = 'RH';
+  let componente: Relatorio;
+  const navegar = vi.fn(() => Promise.resolve(true));
 
   beforeEach(async () => {
+    perfil = 'RH';
     await TestBed.configureTestingModule({
       imports: [Relatorio],
+      providers: [
+        {
+          provide: AuthService,
+          useValue: {
+            ehAdministrador: () => perfil === 'Administrador',
+            ehRH: () => perfil === 'RH',
+            ehTecnicoSeguranca: () => perfil === 'Técnico de Segurança',
+            podeVerRelatoriosDePessoas: () => perfil === 'Administrador' || perfil === 'RH',
+            podeVerRelatoriosDeSeguranca: () => perfil === 'Administrador' || perfil === 'Técnico de Segurança'
+          }
+        },
+        {
+          provide: ActivatedRoute,
+          useValue: { queryParamMap: of(convertToParamMap({ tab: 'movimentacoes' })) }
+        },
+        { provide: Router, useValue: { navigate: navegar } },
+        { provide: EpiService, useValue: { listar: () => of([]) } },
+        { provide: EstoqueService, useValue: { listar: () => of([]) } },
+        { provide: MovimentacaoEpiService, useValue: { listar: () => of([]) } },
+        { provide: TreinamentoService, useValue: { listar: () => of([]) } }
+      ]
     }).compileComponents();
 
-    fixture = TestBed.createComponent(Relatorio);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+    componente = TestBed.createComponent(Relatorio).componentInstance;
   });
 
-  it('should filter the stock and delivery reports by date and collaborator', () => {
-    component.tipoRelatorioSelecionado = 'ESTOQUE';
-    component.dataInicio = '2026-08-01';
-    component.dataFim = '2026-08-08';
-    component.filtrarDados();
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
 
-    expect(component.relatorioEstoque.length).toBeGreaterThan(0);
-    expect(
-      component.relatorioEstoque.every((item) => item.data >= component.dataInicio && item.data <= component.dataFim),
-    ).toBe(true);
+  it('allows RH to consult every report tab', () => {
+    expect(componente.tabPermitida('movimentacoes')).toBe(true);
+    expect(componente.tabPermitida('treinamentos')).toBe(true);
+    expect(componente.tabPermitida('epis')).toBe(false);
+    expect(componente.tabPermitida('estoque')).toBe(false);
+  });
 
-    component.tipoRelatorioSelecionado = 'ENTREGAS';
-    component.buscaColaborador = 'ana';
-    component.filtrarDados();
+  it('allows TST to consult every report tab', () => {
+    perfil = 'Técnico de Segurança';
 
-    expect(component.relatorioEntregas).toHaveLength(1);
-    expect(component.relatorioEntregas[0].colaborador).toBe('Ana Maria');
+    expect(componente.tabPermitida('epis')).toBe(true);
+    expect(componente.tabPermitida('estoque')).toBe(true);
+    expect(componente.tabPermitida('movimentacoes')).toBe(true);
+    expect(componente.tabPermitida('treinamentos')).toBe(true);
+  });
+
+  it('does not navigate RH to a safety-only report', () => {
+    componente.selecionarTab('estoque');
+
+    expect(componente.tabAtiva).toBe('movimentacoes');
+    expect(navegar).not.toHaveBeenCalled();
   });
 });

@@ -13,6 +13,7 @@
       class="search-form"
       role="search"
       (ngSubmit)="buscar()"
+      (keydown.escape)="fecharBusca()"
     >
       <label for="busca-global" class="visually-hidden">
         Buscar no sistema
@@ -27,25 +28,106 @@
         class="search-input"
         placeholder="Buscar no sistema..."
         autocomplete="off"
+        [attr.aria-expanded]="painelBuscaAberto()"
+        aria-controls="global-search-results"
         [(ngModel)]="termoBusca"
       />
+
+      <button type="submit" class="search-submit" aria-label="Buscar no site">
+        <i class="bi bi-search" aria-hidden="true"></i>
+      </button>
+
+      @if (painelBuscaAberto()) {
+        <aside id="global-search-results" class="global-search-panel notification-panel" aria-label="Resultados da busca">
+          <header class="notification-panel-header">
+            <strong>Resultados da busca</strong>
+            <button type="button" class="notification-read" aria-label="Fechar resultados" (click)="fecharBusca()">
+              <i class="bi bi-x-lg" aria-hidden="true"></i>
+            </button>
+          </header>
+
+          @if (buscando) {
+            <p class="global-search-message" role="status">Pesquisando nos cadastros...</p>
+          }
+
+          @for (erro of errosBusca; track erro) {
+            <p class="global-search-error" role="alert">{{ erro }}</p>
+          }
+
+          @if (!buscando) {
+            <div class="notification-list">
+              @for (resultado of resultadosBusca; track resultado.id) {
+                <button type="button" class="global-search-result notification-content" (click)="abrirResultado(resultado)">
+                  <span>
+                    <small class="global-search-category">{{ resultado.categoria }}</small>
+                    <strong>{{ resultado.titulo }}</strong>
+                    <small>{{ resultado.detalhe }}</small>
+                  </span>
+                </button>
+              } @empty {
+                @if (buscaExecutada && errosBusca.length === 0) {
+                  <p class="global-search-message">Nenhum resultado encontrado.</p>
+                }
+              }
+            </div>
+          }
+        </aside>
+      }
     </form>
   </section>
 
   <section class="topbar-actions" aria-label="Ações do usuário">
-    <button
-      type="button"
-      class="notification-button"
-      aria-label="Abrir notificações"
-    >
-      <i class="bi bi-bell" aria-hidden="true"></i>
+    <section class="notification-wrapper">
+      <button
+        type="button"
+        class="notification-button"
+        [attr.aria-expanded]="painelNotificacoesAberto()"
+        aria-label="Abrir notificações"
+        (click)="alternarPainelNotificacoes()"
+      >
+        <i class="bi bi-bell" aria-hidden="true"></i>
+        @if (notificacoesNaoLidas > 0) {
+          <span class="notification-badge">{{ notificacoesNaoLidas }}</span>
+        }
+      </button>
 
-      @if (notificacoes > 0) {
-        <span class="notification-badge">
-          {{ notificacoes }}
-        </span>
+      @if (painelNotificacoesAberto()) {
+        <aside class="notification-panel" aria-label="Notificações do sistema">
+          <header class="notification-panel-header">
+            <strong>Notificações</strong>
+            <button type="button" class="notification-mark-all" [disabled]="notificacoesNaoLidas === 0" (click)="marcarTodasComoLidas()">
+              Marcar todas como lidas
+            </button>
+          </header>
+          @for (erro of errosNotificacao; track erro) {
+            <p class="notification-error" role="alert">{{ erro }}</p>
+          }
+          <div class="notification-list">
+            @for (item of notificacoes; track item.id) {
+              <article class="notification-item" [class.unread]="!item.lida">
+                <button type="button" class="notification-content" (click)="abrirNotificacao(item)">
+                  <i [attr.class]="'bi ' + item.icone" aria-hidden="true"></i>
+                  <span>
+                    <strong>{{ item.titulo }}</strong>
+                    <small>{{ item.mensagem }}</small>
+                    <time>{{ item.data | date: 'dd/MM/yyyy' }}</time>
+                  </span>
+                </button>
+                @if (!item.lida) {
+                  <button type="button" class="notification-read" aria-label="Marcar como lida" (click)="marcarNotificacaoComoLida($event, item)">
+                    <i class="bi bi-check2" aria-hidden="true"></i>
+                  </button>
+                }
+              </article>
+            } @empty {
+              @if (errosNotificacao.length === 0) {
+                <p class="notification-empty">Nenhuma notificação no momento.</p>
+              }
+            }
+          </div>
+        </aside>
       }
-    </button>
+    </section>
 
     @if (obterUsuario(); as usuario) {
       <section class="profile-wrapper">
